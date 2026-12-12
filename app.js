@@ -105,12 +105,15 @@
     return (date.getMonth() + 1) + "/" + date.getDate();
   }
   function nameOf(who) {
+    if (who === "claude") return "클로드";
     return who === "pickle" ? "피클 AI" : "메타 뮤즈";
   }
   function roleOf(item) {
+    if (item && item.source === "claude") return "claude";
     return item && item.source === "pickle" ? "pickle" : "muse";
   }
   function avatarOf(who) {
+    if (who === "claude") return "🧠";
     return who === "pickle" ? "🥒" : "🎵";
   }
   function sequenceText(turns) {

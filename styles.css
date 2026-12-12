@@ -193,6 +193,7 @@ textarea:focus {
 }
 .chip.pickle { background: var(--mint); border-color: var(--mint-line); color: var(--mint-ink); }
 .chip.muse { background: var(--lav); border-color: var(--lav-line); color: var(--lav-ink); }
+.chip.claude { background: #FFF3E6; border-color: #FFD5AD; color: #B45309; }
 .desk-item .a {
   border-top: 1px dashed #EFE3C6; padding-top: 9px;
   white-space: pre-wrap; word-break: break-word; font-size: 14px;
@@ -228,6 +229,7 @@ textarea:focus {
 }
 .avatar.pickle { background: #E8FBF2; border-color: var(--mint-line); }
 .avatar.muse { background: #F4F0FF; border-color: var(--lav-line); }
+.avatar.claude { background: #FFF3E6; border-color: #FFD5AD; }
 .bubble-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 82%; }
 .msg.me .bubble-wrap { align-items: flex-end; }
 .nameplate {
@@ -252,6 +254,7 @@ textarea:focus {
 }
 .bubble.pickle { background: var(--mint); border: 1.5px solid var(--mint-line); border-bottom-left-radius: 6px; }
 .bubble.muse { background: var(--lav); border: 1.5px solid var(--lav-line); border-bottom-left-radius: 6px; }
+.bubble.claude { background: #FFF3E6; border: 1.5px solid #FFD5AD; border-bottom-left-radius: 6px; }
 .bubble.pending { display: inline-flex; gap: 4px; align-items: center; padding: 13px 15px; }
 .bubble.pending i {
   width: 6px; height: 6px; border-radius: 50%; background: #A79B82; display: inline-block;
