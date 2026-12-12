@@ -1,4 +1,4 @@
-/* AI 비서실 대시보드 — 피클 + 메타 뮤즈
+/* AI 비서실 대시보드 — 피클 + 메타 뮤즈 + 클로드
  * 세션 토큰은 sessionStorage 에만 둡니다. 비밀값은 이 파일에 없습니다.
  */
 (function () {
@@ -10,15 +10,37 @@
   const MODE_KEY = "ai-office.mode";
   const TURNS_KEY = "ai-office.turns";
   const TAB_KEY = "ai-office.tab";
+  const DESK_TARGET_KEY = "ai-office.deskTarget";
+  const ASK_KEY = "ai-office.ask";
 
   const DESK_POLL_MS = 25000;
   const ROOM_POLL_MS = 28000;
+
+  // 1회 질문 대상 → 릴레이 source
+  const ASK_SOURCES = { muse: "web", pickle: "pickle", claude: "claude" };
+  const ASK_HINTS = {
+    muse: "1회 질문 · 메타 뮤즈가 약 25초 안에 답해요",
+    pickle: "1회 질문 · 피클 AI가 5분 안에 확인하고 답해요",
+    claude: "1회 질문 · 클로드 앱에서 AI 비서실 커넥터로 확인해요",
+  };
+  const DESK_TARGETS = ["pickle", "web", "claude"];
+  const DESK_HINTS = {
+    pickle: "피클은 5분 안에 확인해요 · 급하면 메타 뮤즈",
+    web: "메타 뮤즈는 약 25초 안에 답해요",
+    claude: "클로드 앱에서 AI 비서실 커넥터로 확인·답변해요",
+  };
+  const DESK_PLACEHOLDERS = {
+    pickle: "피클에게 한 번만 시킬 일을 적어 주세요",
+    web: "메타 뮤즈에게 한 번만 물어볼 내용을 적어 주세요",
+    claude: "클로드에게 물어볼 내용을 적어 주세요",
+  };
 
   const state = {
     tab: "room",
     meetingMode: "meeting",
     meetingTurns: 4,
     deskTarget: "pickle",
+    askTarget: "muse",
     desk: [],
     feed: [],
     tidyHidden: 0,
@@ -56,6 +78,8 @@
     roomSend: $("roomSend"),
     modeToggle: $("modeToggle"),
     turnPills: $("turnPills"),
+    askRow: $("askRow"),
+    askTarget: $("askTarget"),
     modeHint: $("modeHint"),
     tidyBtn: $("tidyBtn"),
     undoBtn: $("undoBtn"),
@@ -249,6 +273,8 @@
     state.meetingMode = sessionStorage.getItem(MODE_KEY) || "meeting";
     const storedTurns = Number(sessionStorage.getItem(TURNS_KEY));
     state.meetingTurns = [4, 6, 8].indexOf(storedTurns) >= 0 ? storedTurns : 4;
+    setDeskTarget(sessionStorage.getItem(DESK_TARGET_KEY) || "pickle");
+    setAskTarget(sessionStorage.getItem(ASK_KEY) || "muse");
     applyMode();
     applyTurns();
 
@@ -331,18 +357,28 @@
   }
 
   function setDeskTarget(target) {
-    state.deskTarget = target === "web" ? "web" : "pickle";
+    state.deskTarget = DESK_TARGETS.indexOf(target) >= 0 ? target : "pickle";
     el.deskTarget.querySelectorAll(".seg").forEach((button) => {
       const active = button.dataset.target === state.deskTarget;
       button.classList.toggle("on", active);
       button.setAttribute("aria-checked", active ? "true" : "false");
     });
-    el.deskHint.textContent = state.deskTarget === "pickle"
-      ? "피클은 5분 안에 확인해요 · 급하면 메타 뮤즈"
-      : "메타 뮤즈는 약 25초 안에 답해요";
-    el.deskInput.placeholder = state.deskTarget === "pickle"
-      ? "피클에게 한 번만 시킬 일을 적어 주세요"
-      : "메타 뮤즈에게 한 번만 물어볼 내용을 적어 주세요";
+    el.deskHint.textContent = DESK_HINTS[state.deskTarget];
+    el.deskInput.placeholder = DESK_PLACEHOLDERS[state.deskTarget];
+    sessionStorage.setItem(DESK_TARGET_KEY, state.deskTarget);
+  }
+
+  function setAskTarget(target) {
+    state.askTarget = Object.prototype.hasOwnProperty.call(ASK_SOURCES, target) ? target : "muse";
+    if (el.askTarget) {
+      el.askTarget.querySelectorAll(".seg").forEach((button) => {
+        const active = button.dataset.ask === state.askTarget;
+        button.classList.toggle("on", active);
+        button.setAttribute("aria-checked", active ? "true" : "false");
+      });
+    }
+    sessionStorage.setItem(ASK_KEY, state.askTarget);
+    applyMode();
   }
 
   async function sendDesk() {
@@ -369,7 +405,12 @@
       autosize(el.deskInput);
       renderDesk();
       state.deskCountdown = DESK_POLL_MS / 1000;
-      toast(state.deskTarget === "pickle" ? "피클에게 전달했어요 · 5분 안에 확인해요" : "메타 뮤즈에게 전달했어요");
+      const sentTo = state.deskTarget === "pickle"
+        ? "피클에게 전달했어요 · 5분 안에 확인해요"
+        : state.deskTarget === "claude"
+          ? "클로드에게 전달했어요 · 클로드 앱에서 확인해요"
+          : "메타 뮤즈에게 전달했어요";
+      toast(sentTo);
       syncDesk();
     } catch (error) {
       if (error.message !== "unauthorized") toast(error.message);
@@ -414,10 +455,14 @@
     const list = state.desk.slice().reverse();
     el.deskEmpty.hidden = list.length > 0;
     el.deskList.innerHTML = list.map((entry) => {
-      const target = entry.target === "web" ? "muse" : "pickle";
+      const target = entry.target === "claude" ? "claude" : (entry.target === "web" ? "muse" : "pickle");
       const waiting = entry.status !== "done";
       const stateText = waiting
-        ? (target === "pickle" ? "피클이 확인 중이에요 · 최대 5분" : "메타 뮤즈가 답하는 중이에요 · 약 25초")
+        ? (target === "pickle"
+          ? "피클이 확인 중이에요 · 최대 5분"
+          : target === "claude"
+            ? "클로드가 확인하는 중이에요 · 클로드 앱에서 커넥터로 확인"
+            : "메타 뮤즈가 답하는 중이에요 · 약 25초")
         : ("답변 도착 · " + timeAgo(entry.repliedAt));
       return (
         '<article class="desk-item' + (waiting ? " pending" : "") + '">' +
@@ -439,9 +484,10 @@
       button.setAttribute("aria-checked", active ? "true" : "false");
     });
     el.turnPills.hidden = !meeting;
+    if (el.askRow) el.askRow.hidden = meeting;
     el.modeHint.textContent = meeting
       ? (state.meetingTurns + "턴 회의 · " + sequenceText(state.meetingTurns))
-      : "1회 질문 · 메타 뮤즈가 바로 답해요 (피클에게 물으려면 비서실 지시 탭)";
+      : ASK_HINTS[state.askTarget];
     el.roomInput.placeholder = meeting
       ? "회의 주제나 첫 아이디어를 적어 주세요"
       : "한 번만 물어볼 내용을 적어 주세요";
@@ -459,6 +505,8 @@
     const text = el.roomInput.value.trim();
     if (!text || state.sending) return;
     const meeting = state.meetingMode === "meeting";
+    // 회의는 늘 뮤즈(web)가 첫 턴, 1회 질문은 대상 선택을 따릅니다.
+    const source = meeting ? "web" : ASK_SOURCES[state.askTarget];
     state.sending = true;
     el.roomSend.disabled = true;
     try {
@@ -466,7 +514,7 @@
         method: "POST",
         body: {
           message: text,
-          source: "web",
+          source: source,
           meeting_turns: meeting ? state.meetingTurns : 1,
         },
       });
@@ -474,7 +522,9 @@
       autosize(el.roomInput);
       state.tidyHidden = 0;
       await syncRoom(true);
-      toast(meeting ? "회의를 열었어요 · " + state.meetingTurns + "턴" : "질문을 보냈어요");
+      toast(meeting
+        ? "회의를 열었어요 · " + state.meetingTurns + "턴"
+        : nameOf(source) + "에게 질문을 보냈어요");
     } catch (error) {
       if (error.message !== "unauthorized") toast(error.message);
     } finally {
@@ -623,11 +673,13 @@
     el.statusBar.classList.toggle("waiting", pending.length > 0);
     if (pending.length) {
       const hasPickle = pending.some((item) => item.source === "pickle");
-      const hasMuse = pending.some((item) => item.source !== "pickle");
+      const hasClaude = pending.some((item) => item.source === "claude");
+      const hasMuse = pending.some((item) => item.source !== "pickle" && item.source !== "claude");
       let text = "다음 답변을 기다려요";
-      if (hasPickle && !hasMuse) text = "다음 답변을 기다려요 · 피클 AI는 5분 안에 확인해요";
-      else if (hasMuse && !hasPickle) text = "다음 답변을 기다려요 · 메타 뮤즈가 쓰는 중이에요";
-      else if (hasMuse && hasPickle) text = "다음 답변을 기다려요 · 뮤즈가 먼저, 피클이 이어서";
+      if (hasPickle && !hasMuse && !hasClaude) text = "다음 답변을 기다려요 · 피클 AI는 5분 안에 확인해요";
+      else if (hasClaude && !hasMuse && !hasPickle) text = "다음 답변을 기다려요 · 클로드는 앱에서 커넥터로 답해요";
+      else if (hasMuse && !hasPickle && !hasClaude) text = "다음 답변을 기다려요 · 메타 뮤즈가 쓰는 중이에요";
+      else text = "다음 답변을 기다려요 · 뮤즈·피클·클로드 중 먼저 답하는 쪽";
       el.statusText.textContent = text;
     } else {
       el.statusText.textContent = "최신 상태예요 · 새 답변이 오면 28초 안에 보여 드려요";
@@ -701,6 +753,12 @@
     applyTurns();
     renderRoom();
   });
+  if (el.askTarget) {
+    el.askTarget.addEventListener("click", (event) => {
+      const button = event.target.closest(".seg");
+      if (button) setAskTarget(button.dataset.ask);
+    });
+  }
   el.roomSend.addEventListener("click", sendRoom);
   el.roomInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -721,7 +779,8 @@
 
   /* ---------------- start ---------------- */
   function start() {
-    setDeskTarget("pickle");
+    setDeskTarget(sessionStorage.getItem(DESK_TARGET_KEY) || "pickle");
+    setAskTarget(sessionStorage.getItem(ASK_KEY) || "muse");
     if (configReady()) {
       let tries = 0;
       const waitForGoogle = setInterval(() => {

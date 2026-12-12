@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FEE500">
-<title>AI 비서실 · 피클 + 메타 뮤즈</title>
+<title>AI 비서실 · 피클 + 메타 뮤즈 + 클로드</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="styles.css">
@@ -16,7 +16,7 @@
     <span class="brand-mark">🗂️</span>
     <span class="brand-text">
       <strong>AI 비서실</strong>
-      <small>피클 + 메타 뮤즈</small>
+      <small>피클 + 메타 뮤즈 + 클로드</small>
     </span>
   </div>
   <div class="who" id="whoBox" hidden>
@@ -30,7 +30,7 @@
   <section id="loginView" class="login" hidden>
     <div class="login-card">
       <h1>비서실에 오셨네요</h1>
-      <p class="lede">피클과 메타 뮤즈가 함께 답하는 회의실이에요.<br>허용된 구글 계정으로만 들어갈 수 있어요.</p>
+      <p class="lede">피클과 메타 뮤즈, 클로드가 함께 답하는 회의실이에요.<br>허용된 구글 계정으로만 들어갈 수 있어요.</p>
       <div id="gsiButton" class="gsi-slot"></div>
       <p id="loginSetupHint" class="muted" hidden>설정을 채우면 여기에 Google 로그인 버튼이 생겨요.</p>
       <p id="loginMsg" class="login-msg" role="status"></p>
@@ -64,6 +64,9 @@
             </button>
             <button type="button" role="radio" data-target="web" aria-checked="false" class="seg">
               <span class="dot lav"></span> 메타 뮤즈
+            </button>
+            <button type="button" role="radio" data-target="claude" aria-checked="false" class="seg">
+              <span class="dot peach"></span> 🧠 클로드
             </button>
           </div>
         </div>
@@ -111,6 +114,20 @@
             <button type="button" role="radio" data-turns="4" class="pill on" aria-checked="true">4턴</button>
             <button type="button" role="radio" data-turns="6" class="pill" aria-checked="false">6턴</button>
             <button type="button" role="radio" data-turns="8" class="pill" aria-checked="false">8턴</button>
+          </div>
+        </div>
+        <div class="ask-row" id="askRow" hidden>
+          <span class="field-label">대상</span>
+          <div class="segmented" id="askTarget" role="radiogroup" aria-label="1회 질문 대상">
+            <button type="button" role="radio" data-ask="muse" aria-checked="true" class="seg on">
+              <span class="dot lav"></span> 메타 뮤즈
+            </button>
+            <button type="button" role="radio" data-ask="pickle" aria-checked="false" class="seg">
+              <span class="dot mint"></span> 피클 AI
+            </button>
+            <button type="button" role="radio" data-ask="claude" aria-checked="false" class="seg">
+              <span class="dot peach"></span> 클로드
+            </button>
           </div>
         </div>
         <p class="hint" id="modeHint">4턴 회의 · 메타 뮤즈 → 피클 AI → 메타 뮤즈 → 피클 AI</p>

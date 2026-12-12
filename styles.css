@@ -175,6 +175,7 @@ textarea:focus {
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .dot.mint { background: var(--mint-line); box-shadow: 0 0 0 3px rgba(127, 227, 184, .22); }
 .dot.lav { background: var(--lav-line); box-shadow: 0 0 0 3px rgba(201, 187, 251, .25); }
+.dot.peach { background: #FFC79B; box-shadow: 0 0 0 3px rgba(255, 199, 155, .28); }
 
 /* ---------- desk ---------- */
 .list-head { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 4px 9px; }
@@ -238,6 +239,7 @@ textarea:focus {
 }
 .nameplate .who-pickle { color: var(--mint-ink); font-weight: 800; }
 .nameplate .who-muse { color: var(--lav-ink); font-weight: 800; }
+.nameplate .who-claude { color: #B45309; font-weight: 800; }
 .turn-badge {
   font-size: 10.5px; font-weight: 800; color: #6A5500;
   background: #FFF3B0; border: 1px solid #F5E39B; border-radius: 999px; padding: 0 7px;
@@ -312,6 +314,9 @@ textarea:focus {
   display: grid; gap: 9px;
 }
 .mode-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ask-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ask-row .segmented { background: #FFF3E6; border-color: #FBE3CD; }
+.ask-row .seg { padding: 6px 11px; font-size: 12.5px; }
 .segmented.mode { background: #FFF0D2; border-color: #F7E7BE; }
 .pills { display: inline-flex; gap: 5px; }
 .pill {
@@ -351,6 +356,9 @@ textarea:focus {
   .seg, .pill { padding-left: 10px; padding-right: 10px; }
   .bubble { font-size: 14px; }
   .mode-row { gap: 6px; }
+  .ask-row { gap: 6px; }
+  .ask-row .seg { padding: 6px 8px; font-size: 12px; }
+  .field { gap: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
