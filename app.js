@@ -35,6 +35,7 @@
     appView: $("appView"),
     gsiSlot: $("gsiButton"),
     loginMsg: $("loginMsg"),
+    loginSetupHint: $("loginSetupHint"),
     configWarn: $("configWarn"),
     whoBox: $("whoBox"),
     userEmail: $("userEmail"),
@@ -730,6 +731,7 @@
     } else {
       el.configWarn.hidden = false;
       el.gsiSlot.hidden = true;
+      el.loginSetupHint.hidden = false;
     }
 
     if (getSession()) boot();
