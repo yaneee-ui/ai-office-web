@@ -392,6 +392,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: inline-block; width: 1.24em; height: 1.24em;
   vertical-align: -.22em; flex: none;
 }
+/* 댄핑은 실제 앱 캐릭터 PNG(투명 배경). 어떤 크기에서도 비율이 깨지지 않게 contain */
+img.pickle-mark { object-fit: contain; object-position: center; }
 .pickle-mark { display: inline-block; width: 1.24em; height: 1.24em; vertical-align: -.22em; flex: none; }
 .actor .face .ai-mark, .actor .face .pickle-mark { width: 1.52em; height: 1.52em; }
 .avatar .ai-mark, .peek .ava .ai-mark, .sheet-ava .ai-mark,

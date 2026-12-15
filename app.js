@@ -324,24 +324,10 @@
   function avatarOf(who) {
     return markOf(who);
   }
-  /* 댄핑의 실제 모습: 통통한 주황색 'ㄴ' 몸통(고딕 자음, 모서리는 폭신하게 둥글게)에
-     크고 동그란 눈망울과 작은 미소, 살짝 볼터치. 20px 칩에서도 눈·입이 또렷하게 남도록
-     눈을 크게, 선은 굵게 잡았습니다. */
+  /* 댄핑의 실제 모습: 피클 앱 '내 피클' 화면의 주황색 'ㄴ' 캐릭터를 그대로 떠서
+     배경만 투명하게 딴 danping-icon.png를 씁니다(새로 그리지 않음). */
   const PICKLE_MARK =
-    '<svg class="ai-mark pickle-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
-      '<path d="M18 27Q18 14 31 14H43Q56 14 56 27V43Q56 55 68 55H71Q84 55 84 68V73Q84 86 71 86' +
-        'H31Q18 86 18 73Z" fill="#FF7324"/>' +
-      '<ellipse cx="24.7" cy="42" rx="2.8" ry="1.9" fill="#FFC79F" opacity=".45"/>' +
-      '<ellipse cx="49.3" cy="42" rx="2.8" ry="1.9" fill="#FFC79F" opacity=".45"/>' +
-      '<ellipse cx="29.2" cy="34.2" rx="6" ry="6.9" fill="#3B2417"/>' +
-      '<ellipse cx="44.8" cy="34.2" rx="6" ry="6.9" fill="#3B2417"/>' +
-      '<circle cx="31.1" cy="31.7" r="2.3" fill="#FFFDF8"/>' +
-      '<circle cx="46.7" cy="31.7" r="2.3" fill="#FFFDF8"/>' +
-      '<circle cx="27.4" cy="36.9" r="1.1" fill="#FFFDF8" opacity=".85"/>' +
-      '<circle cx="43" cy="36.9" r="1.1" fill="#FFFDF8" opacity=".85"/>' +
-      '<path d="M31 45.2q6 5.8 12 0" fill="none" stroke="#3B2417" stroke-width="3.4" ' +
-        'stroke-linecap="round"/>' +
-    "</svg>";
+    '<img class="ai-mark pickle-mark" src="danping-icon.png?v=saok7" alt="">';
 
   /* 클로드 공식 로고: 테라코타(#D97757) 빛살(선버스트). 길이를 조금씩 달리해 손그림 느낌을 냅니다. */
   const CLAUDE_MARK = (function () {
