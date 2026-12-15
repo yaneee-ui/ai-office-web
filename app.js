@@ -324,16 +324,22 @@
   function avatarOf(who) {
     return markOf(who);
   }
-  /* 댄핑의 실제 모습: 주황색 'ㄴ' 몸통(반듯한 고딕 자음, 모서리만 살짝 둥글게)에 두 눈과 작은 미소. */
+  /* 댄핑의 실제 모습: 통통한 주황색 'ㄴ' 몸통(고딕 자음, 모서리는 폭신하게 둥글게)에
+     크고 동그란 눈망울과 작은 미소, 살짝 볼터치. 20px 칩에서도 눈·입이 또렷하게 남도록
+     눈을 크게, 선은 굵게 잡았습니다. */
   const PICKLE_MARK =
     '<svg class="ai-mark pickle-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
-      '<path d="M28 20H42Q48 20 48 26V50Q48 56 54 56H74Q80 56 80 62V74Q80 80 74 80H28Q22 80 22 74V26Q22 20 28 20Z" ' +
-        'fill="#FF7B29"/>' +
-      '<circle cx="29.4" cy="33.6" r="5" fill="#3B2417"/>' +
-      '<circle cx="41" cy="33.6" r="5" fill="#3B2417"/>' +
-      '<circle cx="31" cy="31.7" r="1.6" fill="#FFFDF8"/>' +
-      '<circle cx="42.6" cy="31.7" r="1.6" fill="#FFFDF8"/>' +
-      '<path d="M30.2 45.2q5 4.6 10 0" fill="none" stroke="#3B2417" stroke-width="2.9" ' +
+      '<path d="M18 27Q18 14 31 14H43Q56 14 56 27V43Q56 55 68 55H71Q84 55 84 68V73Q84 86 71 86' +
+        'H31Q18 86 18 73Z" fill="#FF7324"/>' +
+      '<ellipse cx="23.4" cy="42.6" rx="3.2" ry="2.2" fill="#FFC79F" opacity=".55"/>' +
+      '<ellipse cx="50.6" cy="42.6" rx="3.2" ry="2.2" fill="#FFC79F" opacity=".55"/>' +
+      '<ellipse cx="29.8" cy="34.2" rx="6.2" ry="7.1" fill="#3B2417"/>' +
+      '<ellipse cx="44.2" cy="34.2" rx="6.2" ry="7.1" fill="#3B2417"/>' +
+      '<circle cx="31.8" cy="31.6" r="2.3" fill="#FFFDF8"/>' +
+      '<circle cx="46.2" cy="31.6" r="2.3" fill="#FFFDF8"/>' +
+      '<circle cx="27.8" cy="37" r="1.1" fill="#FFFDF8" opacity=".85"/>' +
+      '<circle cx="42.2" cy="37" r="1.1" fill="#FFFDF8" opacity=".85"/>' +
+      '<path d="M31.2 45.2q5.8 5.8 11.6 0" fill="none" stroke="#3B2417" stroke-width="3.3" ' +
         'stroke-linecap="round"/>' +
     "</svg>";
 
