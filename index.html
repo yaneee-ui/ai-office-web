@@ -8,7 +8,7 @@
 <meta name="description" content="피클(댄핑)·메타 뮤즈·클로드가 함께 일하는 3D AI 사옥. 단톡방, 주제별 기록, 작업 로그.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -215,9 +215,9 @@
         <div class="target-row">
           <div class="target" id="targetChips" role="group" aria-label="보낼 대상">
             <button type="button" class="tchip on" data-target="meeting" aria-pressed="true"><span class="em" aria-hidden="true">🤝</span>전체 회의</button>
-            <button type="button" class="tchip" data-target="pickle" aria-pressed="false"><span class="em" aria-hidden="true"><svg class="pickle-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M31 26V64H70" fill="none" stroke="#FF8C3A" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="31" r="4.9" fill="#40291A"/><circle cx="36.6" cy="31" r="4.9" fill="#40291A"/><circle cx="26.7" cy="29.1" r="1.5" fill="#FFFDF8"/><circle cx="38.3" cy="29.1" r="1.5" fill="#FFFDF8"/><path d="M28 42q3.4 3.6 6.8 0" fill="none" stroke="#40291A" stroke-width="2.8" stroke-linecap="round"/></svg></span>피클</button>
-            <button type="button" class="tchip" data-target="muse" aria-pressed="false"><span class="em" aria-hidden="true">🌷</span>뮤즈</button>
-            <button type="button" class="tchip" data-target="claude" aria-pressed="false"><span class="em" aria-hidden="true">🧠</span>클로드</button>
+            <button type="button" class="tchip" data-target="pickle" aria-pressed="false"><span class="em" aria-hidden="true"></span>피클</button>
+            <button type="button" class="tchip" data-target="muse" aria-pressed="false"><span class="em" aria-hidden="true"></span>뮤즈</button>
+            <button type="button" class="tchip" data-target="claude" aria-pressed="false"><span class="em" aria-hidden="true"></span>클로드</button>
           </div>
         </div>
         <div class="turn-pills" id="turnPills" role="group" aria-label="회의 턴 수">
@@ -285,7 +285,7 @@
   <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="sheetName">
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="sheet-head">
-      <span class="sheet-ava" id="sheetAva" aria-hidden="true"><svg class="pickle-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M31 26V64H70" fill="none" stroke="#FF8C3A" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="31" r="4.9" fill="#40291A"/><circle cx="36.6" cy="31" r="4.9" fill="#40291A"/><circle cx="26.7" cy="29.1" r="1.5" fill="#FFFDF8"/><circle cx="38.3" cy="29.1" r="1.5" fill="#FFFDF8"/><path d="M28 42q3.4 3.6 6.8 0" fill="none" stroke="#40291A" stroke-width="2.8" stroke-linecap="round"/></svg></span>
+      <span class="sheet-ava" id="sheetAva" aria-hidden="true"></span>
       <span class="sheet-title">
         <b id="sheetName">댄핑</b>
         <small id="sheetRole">피클 AI</small>
@@ -305,7 +305,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="config.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

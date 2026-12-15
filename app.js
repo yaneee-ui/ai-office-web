@@ -322,25 +322,76 @@
     return "뮤즈";
   }
   function avatarOf(who) {
-    if (who === "claude") return "🧠";
-    if (who === "pickle") return "🐥";
-    return "🌷";
+    return markOf(who);
   }
-  /* 댄핑의 실제 모습: 주황색 둥근 ㄴ 몸체에 두 눈과 작은 미소. */
+  /* 댄핑의 실제 모습: 주황색 'ㄴ' 몸통(반듯한 고딕 자음, 모서리만 살짝 둥글게)에 두 눈과 작은 미소. */
   const PICKLE_MARK =
-    '<svg class="pickle-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
-      '<path d="M31 26V64H70" fill="none" stroke="#FF8C3A" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<circle cx="25" cy="31" r="4.9" fill="#40291A"/>' +
-      '<circle cx="36.6" cy="31" r="4.9" fill="#40291A"/>' +
-      '<circle cx="26.7" cy="29.1" r="1.5" fill="#FFFDF8"/>' +
-      '<circle cx="38.3" cy="29.1" r="1.5" fill="#FFFDF8"/>' +
-      '<path d="M28 42q3.4 3.6 6.8 0" fill="none" stroke="#40291A" stroke-width="2.8" stroke-linecap="round"/>' +
+    '<svg class="ai-mark pickle-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<path d="M28 20H42Q48 20 48 26V50Q48 56 54 56H74Q80 56 80 62V74Q80 80 74 80H28Q22 80 22 74V26Q22 20 28 20Z" ' +
+        'fill="#FF7B29"/>' +
+      '<circle cx="29.4" cy="33.6" r="5" fill="#3B2417"/>' +
+      '<circle cx="41" cy="33.6" r="5" fill="#3B2417"/>' +
+      '<circle cx="31" cy="31.7" r="1.6" fill="#FFFDF8"/>' +
+      '<circle cx="42.6" cy="31.7" r="1.6" fill="#FFFDF8"/>' +
+      '<path d="M30.2 45.2q5 4.6 10 0" fill="none" stroke="#3B2417" stroke-width="2.9" ' +
+        'stroke-linecap="round"/>' +
     "</svg>";
+
+  /* 클로드 공식 로고: 테라코타(#D97757) 빛살(선버스트). 길이를 조금씩 달리해 손그림 느낌을 냅니다. */
+  const CLAUDE_MARK = (function () {
+    const rays = [38, 31, 36, 30, 38, 32, 37, 30, 36, 31, 38, 33];
+    const widths = [5.2, 4.4, 5, 4.2, 5.2, 4.4, 5, 4.2, 5, 4.4, 5.2, 4.4];
+    let body = "";
+    rays.forEach((length, index) => {
+      const angle = index * 30 + 8;
+      const w = widths[index];
+      const petal =
+        'M0 -4C' + -w + ' -13 ' + -w + ' ' + (7 - length) + ' 0 ' + -length +
+        'C' + w + ' ' + (7 - length) + ' ' + w + ' -13 0 -4Z';
+      body +=
+        '<path d="' + petal + '" transform="translate(50 50) rotate(' + angle + ')" fill="#D97757"/>';
+    });
+    return (
+      '<svg class="ai-mark claude-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+        body +
+      "</svg>"
+    );
+  })();
+
+  /* 메타 공식 로고: 파랑(#0081FB)→보라(#4F6DF5) 그라데이션 무한대 리본.
+     같은 페이지에 여러 번 그려지므로 그라데이션 id는 그릴 때마다 새로 붙입니다
+     (id가 겹치면 숨겨진 첫 사본을 참조해 아이콘이 비어 보입니다). */
+  let markSeq = 0;
+  function museMark() {
+    markSeq += 1;
+    const gradientId = "museMarkGrad" + markSeq;
+    const points = [];
+    for (let step = 0; step <= 72; step += 1) {
+      const t = (step / 72) * Math.PI * 2;
+      const x = 50 + 29 * Math.cos(t);
+      const y = 50 + 21 * Math.sin(t) * Math.cos(t);
+      points.push((step ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2));
+    }
+    return (
+      '<svg class="ai-mark muse-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+        '<defs><linearGradient id="' + gradientId + '" x1="12" y1="66" x2="88" y2="34" ' +
+          'gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0" stop-color="#0081FB"/>' +
+          '<stop offset=".5" stop-color="#1877F2"/>' +
+          '<stop offset="1" stop-color="#4F6DF5"/>' +
+        "</linearGradient></defs>" +
+        '<path d="' + points.join(" ") + '" fill="none" stroke="url(#' + gradientId + ')" ' +
+          'stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>' +
+      "</svg>"
+    );
+  }
+
+  const MARKS = { pickle: () => PICKLE_MARK, claude: () => CLAUDE_MARK, muse: museMark };
   function markOf(who) {
-    return who === "pickle" ? PICKLE_MARK : avatarOf(who);
+    return (MARKS[who] || museMark)();
   }
   function markOfAgent(agent) {
-    return agent.key === "pickle" ? PICKLE_MARK : agent.emoji;
+    return markOf(agent.key);
   }
   function stripHeader(message) {
     let text = String(message || "");
@@ -878,8 +929,8 @@
             '<span class="note-tag">' + topicLabel(entry.topic) + "</span>" +
             (Number(item.max_turns) > 1 ? '<span class="note-tag">회의 ' + item.turn_index + "/" + item.max_turns + "</span>" : "") +
           "</div>" +
-          '<div class="note-text">' + escapeHtml(excerpt(head || "(내용 없음)", 160)) + "</div>" +
-          (body ? '<div class="note-reply">' + escapeHtml(excerpt(body, 200)) + "</div>" : "") +
+          '<div class="note-text">' + escapeHtml(head || "(내용 없음)") + "</div>" +
+          (body ? '<div class="note-reply">' + escapeHtml(body) + "</div>" : "") +
         "</article>"
       );
     }).join("");
@@ -1443,7 +1494,19 @@
   });
 
   /* ---------------- 시작 ---------------- */
+  /* 상단 대상 칩과 상세 시트 아바타를 앱 로고(공식 마크)로 채웁니다. */
+  function paintMarks() {
+    document.querySelectorAll(".tchip").forEach((chip) => {
+      const who = chip.getAttribute("data-target");
+      const slot = chip.querySelector(".em");
+      if (!slot || !MARKS[who]) return;
+      slot.innerHTML = markOf(who);
+    });
+    if (el.sheetAva && !el.sheetAva.innerHTML.trim()) el.sheetAva.innerHTML = markOf("pickle");
+  }
+
   function start() {
+    paintMarks();
     el.todayLabel.textContent = todayLabelText();
     setTarget(sessionStorage.getItem(TARGET_KEY) || "meeting");
     setTurns(Number(sessionStorage.getItem(TURNS_KEY)) || 4);
