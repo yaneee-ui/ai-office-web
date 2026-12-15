@@ -718,7 +718,8 @@
     tagged.forEach((entry) => { counts[entry.topic] = (counts[entry.topic] || 0) + 1; });
 
     el.topicChips.innerHTML = [{ key: "all", label: "전체" }].concat(TOPICS).map((topic) => (
-      '<button type="button" class="topic-chip' + (state.topic === topic.key ? " on" : "") + '" data-topic="' + topic.key + '">' +
+      '<button type="button" class="topic-chip' + (state.topic === topic.key ? " on" : "") + '" ' +
+        'data-topic="' + topic.key + '" aria-pressed="' + (state.topic === topic.key ? "true" : "false") + '">' +
         topic.label + '<span class="n">' + (counts[topic.key] || 0) + "</span></button>"
     )).join("");
 
@@ -862,10 +863,12 @@
       "</div>"
     )).join("");
     el.goalForm.hidden = false;
+    el.goalChips.hidden = true;
     el.goalEdit.hidden = true;
   }
   function closeGoalEditor() {
     el.goalForm.hidden = true;
+    el.goalChips.hidden = false;
     el.goalEdit.hidden = false;
   }
   function submitGoals(event) {
@@ -975,6 +978,7 @@
     } finally {
       state.sending = false;
       $("roomSend").disabled = false;
+      $("roomSend").classList.remove("ready");
     }
   }
 
