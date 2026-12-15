@@ -331,15 +331,15 @@
     '<svg class="ai-mark pickle-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
       '<path d="M18 27Q18 14 31 14H43Q56 14 56 27V43Q56 55 68 55H71Q84 55 84 68V73Q84 86 71 86' +
         'H31Q18 86 18 73Z" fill="#FF7324"/>' +
-      '<ellipse cx="23.4" cy="42.6" rx="3.2" ry="2.2" fill="#FFC79F" opacity=".55"/>' +
-      '<ellipse cx="50.6" cy="42.6" rx="3.2" ry="2.2" fill="#FFC79F" opacity=".55"/>' +
-      '<ellipse cx="29.8" cy="34.2" rx="6.2" ry="7.1" fill="#3B2417"/>' +
-      '<ellipse cx="44.2" cy="34.2" rx="6.2" ry="7.1" fill="#3B2417"/>' +
-      '<circle cx="31.8" cy="31.6" r="2.3" fill="#FFFDF8"/>' +
-      '<circle cx="46.2" cy="31.6" r="2.3" fill="#FFFDF8"/>' +
-      '<circle cx="27.8" cy="37" r="1.1" fill="#FFFDF8" opacity=".85"/>' +
-      '<circle cx="42.2" cy="37" r="1.1" fill="#FFFDF8" opacity=".85"/>' +
-      '<path d="M31.2 45.2q5.8 5.8 11.6 0" fill="none" stroke="#3B2417" stroke-width="3.3" ' +
+      '<ellipse cx="24.7" cy="42" rx="2.8" ry="1.9" fill="#FFC79F" opacity=".45"/>' +
+      '<ellipse cx="49.3" cy="42" rx="2.8" ry="1.9" fill="#FFC79F" opacity=".45"/>' +
+      '<ellipse cx="29.2" cy="34.2" rx="6" ry="6.9" fill="#3B2417"/>' +
+      '<ellipse cx="44.8" cy="34.2" rx="6" ry="6.9" fill="#3B2417"/>' +
+      '<circle cx="31.1" cy="31.7" r="2.3" fill="#FFFDF8"/>' +
+      '<circle cx="46.7" cy="31.7" r="2.3" fill="#FFFDF8"/>' +
+      '<circle cx="27.4" cy="36.9" r="1.1" fill="#FFFDF8" opacity=".85"/>' +
+      '<circle cx="43" cy="36.9" r="1.1" fill="#FFFDF8" opacity=".85"/>' +
+      '<path d="M31 45.2q6 5.8 12 0" fill="none" stroke="#3B2417" stroke-width="3.4" ' +
         'stroke-linecap="round"/>' +
     "</svg>";
 
