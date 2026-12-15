@@ -18,9 +18,9 @@
   const SOURCE_OF = { pickle: "pickle", muse: "web", claude: "claude" };
 
   const AGENTS = [
-    { key: "pickle", name: "댄핑", role: "피클 AI", emoji: "🐥", sources: ["pickle"], x: 34, y: 43 },
-    { key: "muse", name: "뮤즈", role: "메타 뮤즈 · 햇살이", emoji: "🌷", sources: ["web", "agent-room"], x: 49, y: 43 },
-    { key: "claude", name: "클로드", role: "클로드 앱 커넥터", emoji: "🧠", sources: ["claude"], x: 64.5, y: 43 },
+    { key: "pickle", name: "댄핑", role: "피클 AI", emoji: "🐥", sources: ["pickle"], x: 33.5, y: 45 },
+    { key: "muse", name: "뮤즈", role: "메타 뮤즈 · 햇살이", emoji: "🌷", sources: ["web", "agent-room"], x: 48.5, y: 45 },
+    { key: "claude", name: "클로드", role: "클로드 앱 커넥터", emoji: "🧠", sources: ["claude"], x: 64, y: 45 },
   ];
 
   const STATUS = {
@@ -290,11 +290,15 @@
     return text || "(내용 없음)";
   }
   function questionText(item) {
+    if (isNote(item)) return "";
     if (Number(item.max_turns) > 1 && Number(item.turn_index) >= 2) return "";
     if (Number(item.max_turns) > 1 && Number(item.turn_index) === 1) {
       return item.topic || stripHeader(item.message);
     }
     return stripHeader(item.message);
+  }
+  function isNote(item) {
+    return /^\[클로드 의견\]/.test(String((item && item.message) || ""));
   }
   function lineText(item) {
     const own = String(item.reply || "").trim() || stripHeader(item.message);
@@ -578,6 +582,13 @@
       const responder = roleOf(item);
       const badge = meeting ? item.turn_index + "/" + item.max_turns : "";
       const stamp = item.replied_at || item.created_at;
+      if (isNote(item)) {
+        entries.push({
+          kind: "reply", item: item, who: "claude", stamp: stamp, badge: "",
+          text: item.reply || stripHeader(item.message),
+        });
+        return;
+      }
       if (meeting && Number(item.turn_index) >= 2) {
         entries.push({
           kind: "badge", item: item, stamp: item.created_at,
@@ -603,7 +614,7 @@
         '<div class="msg me"><div class="bubble-wrap">' +
           '<div class="nameplate">' +
             (entry.badge ? '<span class="turn-badge">회의 ' + entry.badge + "</span>" : "") +
-            '<span>나</span><time>' + clockText(entry.stamp) + "</time></div>" +
+            '<span>연희</span><time>' + clockText(entry.stamp) + "</time></div>" +
           '<div class="bubble me">' + escapeHtml(entry.text) + "</div>" +
         "</div></div>"
       );
@@ -661,7 +672,7 @@
     el.peekTime.textContent = top[0] && top[0].stamp ? timeAgo(top[0].stamp) : "";
     el.peekList.innerHTML = top.map((entry) => {
       const who = entry.kind === "me" ? "me" : entry.who;
-      const whoName = entry.kind === "me" ? "나" : nameOf(entry.who);
+      const whoName = entry.kind === "me" ? "연희" : nameOf(entry.who);
       const text = entry.kind === "pending" ? "답변을 쓰고 있어요…" : entry.text;
       return (
         '<div class="peek"><span class="ava ' + who + '" aria-hidden="true">' +

@@ -285,6 +285,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   text-align: center;
 }
 .kpi-ico { font-size: 14px; opacity: .9; }
+.kpi:nth-child(1) { background: linear-gradient(175deg, #FFFFFF 0%, #F8F2FF 100%); }
+.kpi:nth-child(2) { background: linear-gradient(175deg, #FFFFFF 0%, #FFF6EC 100%); }
+.kpi:nth-child(3) { background: linear-gradient(175deg, #FFFFFF 0%, #F1FBF5 100%); }
+.kpi:nth-child(4) { background: linear-gradient(175deg, #FFFFFF 0%, #FFF4F8 100%); }
 .kpi b { font-size: 20px; font-weight: 800; letter-spacing: -.04em; line-height: 1.15; }
 .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: -.02em; }
 
@@ -371,7 +375,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .actor.off .face { filter: grayscale(.55) opacity(.8); }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 
-.legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding: 0 3px; }
+.legend { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; padding: 0 3px; }
+.legend-hint { margin-left: auto; font-size: 10px; font-weight: 600; color: #B4AEC6; }
 .lg { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--muted); }
 .lg i { width: 7px; height: 7px; border-radius: 50%; }
 .lg.busy i { background: #FF8FB6; }
@@ -683,6 +688,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ───────────── 데스크톱 ───────────── */
 @media (min-width: 760px) {
   body { padding-bottom: 24px; }
+  .topbar {
+    padding-left: max(18px, calc((100% - 1010px) / 2 + 18px));
+    padding-right: max(18px, calc((100% - 1010px) / 2 + 18px));
+  }
   .tabbar {
     position: sticky; top: 60px; bottom: auto;
     max-width: 640px; margin: 12px auto 0;
