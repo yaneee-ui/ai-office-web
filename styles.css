@@ -693,13 +693,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
     padding-right: max(18px, calc((100% - 1010px) / 2 + 18px));
   }
   .tabbar {
-    position: sticky; top: 60px; bottom: auto;
-    max-width: 640px; margin: 12px auto 0;
-    border: 1px solid var(--line); border-radius: 999px;
-    padding: 5px; gap: 3px;
-    box-shadow: var(--shadow-card);
+    position: sticky; top: 59px; bottom: auto;
+    max-width: none; margin: 0; gap: 6px;
+    justify-content: center;
+    border: 0; border-radius: 0;
+    padding: 8px 12px;
+    background: transparent;
+    box-shadow: none;
   }
-  .tab { flex-direction: row; gap: 6px; border-radius: 999px; padding: 8px 14px; }
+  .tabbar::before {
+    content: ""; position: absolute; inset: 0 -50vw; z-index: -1;
+    background: rgba(255, 251, 246, .97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .tab { flex: 0 0 auto; flex-direction: row; gap: 6px; border-radius: 999px; padding: 8px 16px; }
   .tab-ico { font-size: 15px; }
   .tab-label { font-size: 12.5px; }
   .tab-dot { position: static; margin-left: 2px; }
