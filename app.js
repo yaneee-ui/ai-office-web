@@ -53,6 +53,13 @@
         "리뷰", "응모", "쿠폰", "적립", "출석", "패널", "미션", "리워드", "마일리지", "페이",
         "상품권", "추첨", "경품", "입주", "모집공고", "특공", "청약홈", "스탬프"],
     },
+    {
+      key: "travel", label: "✈️ 여행",
+      words: ["여행", "비행", "항공", "항공권", "항공편", "숙소", "숙박", "호텔", "리조트", "료칸", "온천",
+        "규슈", "후쿠오카", "유후인", "벳푸", "오키나와", "도쿄", "오사카", "다낭", "호이안", "대만", "타이베이",
+        "제주", "휴양", "투어", "모녀", "모녀 여행", "여행 일정", "엄마", "여권", "환전", "공항",
+        "체크인", "체크아웃", "자유여행"],
+    },
     { key: "work", label: "⚙️ 작업·기타", words: [] },
   ];
 
@@ -505,7 +512,8 @@
   }
   function topicLabel(key) {
     const found = TOPICS.find((t) => t.key === key);
-    return found ? found.label : TOPICS[3].label;
+    const fallback = TOPICS.find((t) => t.key === "work") || TOPICS[TOPICS.length - 1];
+    return found ? found.label : fallback.label;
   }
 
   /* ---------------- API ---------------- */
