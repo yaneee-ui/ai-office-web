@@ -726,6 +726,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 759px) {
   body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
   main { padding-bottom: 10px; }
+  /* 모바일에서는 사옥 탭에서만 KPI·AI 상태 칩을 보여 주고, 다른 탭은 자리를 아낍니다 */
+  body[data-tab="chat"] .kpi-row,
+  body[data-tab="chat"] .agent-chips,
+  body[data-tab="topics"] .kpi-row,
+  body[data-tab="topics"] .agent-chips,
+  body[data-tab="log"] .kpi-row,
+  body[data-tab="log"] .agent-chips { display: none; }
   .composer { border-radius: 18px; padding: 8px 9px; gap: 5px; }
   .tchip { padding: 4px 9px; font-size: 11.5px; }
   .turn-pill { padding: 2px 8px; font-size: 10.5px; }

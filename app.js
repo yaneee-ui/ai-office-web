@@ -1078,6 +1078,7 @@
     const allowed = ["building", "chat", "topics", "log"];
     state.tab = allowed.indexOf(tab) >= 0 ? tab : "building";
     sessionStorage.setItem(TAB_KEY, state.tab);
+    document.body.dataset.tab = state.tab;
     document.querySelectorAll(".tab").forEach((button) => {
       button.setAttribute("aria-selected", button.dataset.tab === state.tab ? "true" : "false");
     });
