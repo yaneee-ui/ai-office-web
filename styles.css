@@ -696,16 +696,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
     position: sticky; top: 59px; bottom: auto;
     max-width: none; margin: 0; gap: 6px;
     justify-content: center;
-    border: 0; border-radius: 0;
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
     padding: 8px 12px;
-    background: transparent;
-    box-shadow: none;
-  }
-  .tabbar::before {
-    content: ""; position: absolute; inset: 0 -50vw; z-index: -1;
     background: rgba(255, 251, 246, .97);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
+    box-shadow: none;
   }
   .tab { flex: 0 0 auto; flex-direction: row; gap: 6px; border-radius: 999px; padding: 8px 16px; }
   .tab-ico { font-size: 15px; }
