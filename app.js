@@ -19,11 +19,11 @@
 
   const AGENTS = [
     // 댄핑은 이모지 대신 주황색 ㄴ 캐릭터 SVG(PICKLE_MARK)로 그립니다.
-    { key: "pickle", name: "댄핑", role: "피클 AI", emoji: "🐥", sources: ["pickle"], x: 33.5, y: 45,
+    { key: "pickle", name: "댄핑", role: "피클 AI", sources: ["pickle"], x: 33.5, y: 45,
       preview: "머니로그 4색 개편", previewStatus: "idle" },
-    { key: "muse", name: "뮤즈", role: "메타 뮤즈 · 햇살이", emoji: "🌷", sources: ["web", "agent-room"], x: 48.5, y: 45,
+    { key: "muse", name: "뮤즈", role: "메타 뮤즈 · 햇살이", sources: ["web", "agent-room"], x: 48.5, y: 45,
       preview: "청약·퀴즈 점검", previewStatus: "busy" },
-    { key: "claude", name: "클로드", role: "클로드 앱 커넥터", emoji: "🧠", sources: ["claude"], x: 64, y: 45,
+    { key: "claude", name: "클로드", role: "클로드 앱 커넥터", sources: ["claude"], x: 64, y: 45,
       preview: "예산 점검 메모", previewStatus: "fresh" },
   ];
 
