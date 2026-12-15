@@ -868,6 +868,7 @@ img.pickle-mark { object-fit: contain; object-position: center; }
   .tab-dot { position: static; margin-left: 2px; }
   main { padding: 16px 18px 30px; }
   .composer { position: static; }
+  .resume-chip { max-width: 560px; }
   .side-grid { grid-template-columns: 1.15fr 1fr; align-items: start; }
   .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 18px; align-items: center; padding: 22px 22px 20px; }
   .preview-scene { margin-top: 0; }
