@@ -148,6 +148,7 @@
     kpiMeetings: $("kpiMeetings"),
     agentChips: $("agentChips"),
     sceneSub: $("sceneSub"),
+    tabbar: document.querySelector(".tabbar"),
     actorLayer: $("actorLayer"),
     previewActors: $("previewActors"),
     previewImg: $("previewImg"),
@@ -461,6 +462,7 @@
     el.loginView.hidden = false;
     el.loginMsg.textContent = message || "";
     el.sheet.hidden = true;
+    renderPreviewActors();
     if (googleReady) {
       try { window.google.accounts.id.disableAutoSelect(); } catch (error) { /* noop */ }
     }
@@ -471,11 +473,25 @@
     el.loginView.hidden = false;
     el.whoBox.hidden = true;
     el.headerLogin.hidden = false;
+    el.tabbar.hidden = true;
     renderPreviewActors();
     if (!configReady()) {
       el.configWarn.hidden = false;
       el.gsiSlot.hidden = true;
       el.loginSetupHint.hidden = false;
+      setLive("unknown");
+    } else if (state.live === "unknown") {
+      pingPublicHealth();
+    }
+  }
+
+  async function pingPublicHealth() {
+    try {
+      const response = await fetch(relayBase() + "/health", { cache: "no-store" });
+      if (!response.ok) throw new Error("bad");
+      setLive("up");
+    } catch (error) {
+      setLive("down");
     }
   }
 
@@ -1109,6 +1125,7 @@
     if (!session) { showLogin(); return; }
     el.loginView.hidden = true;
     el.appView.hidden = false;
+    el.tabbar.hidden = false;
     el.whoBox.hidden = false;
     el.headerLogin.hidden = true;
     el.userEmail.textContent = session.email || "";
@@ -1131,6 +1148,7 @@
     state.feed = DEMO_ITEMS.slice();
     el.loginView.hidden = true;
     el.appView.hidden = false;
+    el.tabbar.hidden = false;
     el.whoBox.hidden = true;
     el.headerLogin.hidden = true;
     el.demoBanner.hidden = false;
