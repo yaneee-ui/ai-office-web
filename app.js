@@ -18,9 +18,13 @@
   const SOURCE_OF = { pickle: "pickle", muse: "web", claude: "claude" };
 
   const AGENTS = [
-    { key: "pickle", name: "댄핑", role: "피클 AI", emoji: "🐥", sources: ["pickle"], x: 33.5, y: 45 },
-    { key: "muse", name: "뮤즈", role: "메타 뮤즈 · 햇살이", emoji: "🌷", sources: ["web", "agent-room"], x: 48.5, y: 45 },
-    { key: "claude", name: "클로드", role: "클로드 앱 커넥터", emoji: "🧠", sources: ["claude"], x: 64, y: 45 },
+    // 댄핑은 이모지 대신 주황색 ㄴ 캐릭터 SVG(PICKLE_MARK)로 그립니다.
+    { key: "pickle", name: "댄핑", role: "피클 AI", emoji: "🐥", sources: ["pickle"], x: 33.5, y: 45,
+      preview: "머니로그 4색 개편", previewStatus: "idle" },
+    { key: "muse", name: "뮤즈", role: "메타 뮤즈 · 햇살이", emoji: "🌷", sources: ["web", "agent-room"], x: 48.5, y: 45,
+      preview: "청약·퀴즈 점검", previewStatus: "busy" },
+    { key: "claude", name: "클로드", role: "클로드 앱 커넥터", emoji: "🧠", sources: ["claude"], x: 64, y: 45,
+      preview: "예산 점검 메모", previewStatus: "fresh" },
   ];
 
   const STATUS = {
@@ -62,45 +66,65 @@
     }, o);
     return [
       mk({
-        source: "agent-room", status: "done", created_at: at(95), replied_at: at(93),
-        topic: "샘플 회의 · 이번 주 할 일", turn_index: 1, max_turns: 4, turns_left: 3,
-        message: "[자동 회의 1/4] 샘플 회의 · 이번 주 할 일\n\n사용자 요청:\n샘플 요청이에요.\n\n첫 턴으로 기회·아이디어를 내 주세요.",
-        reply: "샘플 답변 1턴이에요. 실제 데이터가 아니라 화면 미리보기용 문장입니다.",
+        source: "agent-room", status: "done", created_at: at(118), replied_at: at(117),
+        topic: "12월 넷째 주 계획", turn_index: 1, max_turns: 4, turns_left: 3,
+        meeting_id: "demo-week",
+        message: "[자동 회의 1/4] 12월 넷째 주 계획\n\n사용자 요청:\n12월 넷째 주 계획을 같이 세워 줘.\n\n첫 턴으로 기회·아이디어를 내 주세요.",
+        reply: "이번 주는 연말정산 서류 챙기기와 자동이체 정리, 두 갈래로 나눠 보면 좋겠어요.",
       }),
       mk({
-        source: "pickle", status: "done", created_at: at(91), replied_at: at(89),
-        topic: "샘플 회의 · 이번 주 할 일", turn_index: 2, max_turns: 4, turns_left: 2,
-        message: "[자동 회의 2/4] 샘플 회의 · 이번 주 할 일\n\n상대 직전 답변:\n\"샘플 답변 1턴\"\n\n이어서 답변해 주세요.",
-        reply: "샘플 답변 2턴이에요. 적금 리마인더 같은 이야기가 여기에 들어갑니다.",
+        source: "pickle", status: "done", created_at: at(116), replied_at: at(114),
+        topic: "12월 넷째 주 계획", turn_index: 2, max_turns: 4, turns_left: 2,
+        meeting_id: "demo-week",
+        message: "[자동 회의 2/4] 12월 넷째 주 계획\n\n상대 직전 답변:\n\"두 갈래로 나눠 보면 좋겠어요\"\n\n이어서 답변해 주세요.",
+        reply: "자동이체는 일요일 저녁에 몰아서 정리하고, 남는 시간은 예산 점검에 쓰는 걸 추천해요.",
       }),
       mk({
-        source: "agent-room", status: "done", created_at: at(86), replied_at: at(84),
-        topic: "샘플 회의 · 이번 주 할 일", turn_index: 3, max_turns: 4, turns_left: 1,
-        message: "[자동 회의 3/4] 샘플 회의 · 이번 주 할 일\n\n상대 직전 답변:\n\"샘플 답변 2턴\"\n\n이어서 답변해 주세요.",
-        reply: "샘플 답변 3턴이에요. 식단·체중 기록도 이렇게 모입니다.",
+        source: "agent-room", status: "done", created_at: at(112), replied_at: at(110),
+        topic: "12월 넷째 주 계획", turn_index: 3, max_turns: 4, turns_left: 1,
+        meeting_id: "demo-week",
+        message: "[자동 회의 3/4] 12월 넷째 주 계획\n\n상대 직전 답변:\n\"일요일 저녁에 몰아서 정리\"\n\n이어서 답변해 주세요.",
+        reply: "예산 점검은 변동비부터 보는 게 좋아요. 카테고리마다 신호등을 달아 두면 한눈에 보여요.",
       }),
       mk({
-        source: "pickle", status: "done", created_at: at(80), replied_at: at(77),
-        topic: "샘플 회의 · 이번 주 할 일", turn_index: 4, max_turns: 4, turns_left: 0,
-        message: "[자동 회의 4/4] 샘플 회의 · 이번 주 할 일\n\n상대 직전 답변:\n\"샘플 답변 3턴\"\n\n마지막 턴입니다.",
-        reply: "샘플 결론이에요. 청약 공고 확인처럼 앱테크 이야기도 함께 분류됩니다.",
+        source: "pickle", status: "done", created_at: at(108), replied_at: at(107),
+        topic: "12월 넷째 주 계획", turn_index: 4, max_turns: 4, turns_left: 0,
+        meeting_id: "demo-week",
+        message: "[자동 회의 4/4] 12월 넷째 주 계획\n\n상대 직전 답변:\n\"변동비부터 보는 게 좋아요\"\n\n마지막 턴입니다.",
+        reply: "그럼 이번 주는 '일요일 정리 + 변동비 신호등' 두 가지로 정리해서 굴려 볼게요.",
       }),
       mk({
-        source: "claude", status: "done", created_at: at(26), replied_at: at(26),
-        topic: "샘플 클로드 메모",
-        message: "[클로드 의견] 샘플 클로드 메모",
-        reply: "샘플 클로드 의견이에요. 클로드 앱에서 커넥터로 남긴 메모가 이렇게 보입니다.",
+        source: "pickle", status: "done", created_at: at(74), replied_at: at(74),
+        topic: "머니로그 4색 개편",
+        meeting_id: "demo-note-money",
+        message: "[피클 기록] 머니로그 4색 개편",
+        reply: "머니로그 미니앱 개편 완료 — 변동비·고정비·투자·저축 4색 구분과 예산 신호등, 서브탭 정리를 마쳤어요.",
+      }),
+      mk({
+        source: "agent-room", status: "done", created_at: at(52), replied_at: at(52),
+        topic: "청약·퀴즈 점검",
+        meeting_id: "demo-note-muse",
+        message: "[뮤즈 기록] 청약·퀴즈 점검",
+        reply: "아침 청약 공고 2건과 공공기관 퀴즈 5건을 훑었어요. 마감이 가까운 건 따로 표시해 뒀어요.",
+      }),
+      mk({
+        source: "claude", status: "done", created_at: at(33), replied_at: at(33),
+        topic: "예산 점검 메모",
+        meeting_id: "demo-note-claude",
+        message: "[클로드 의견] 예산 점검 메모",
+        reply: "고정비는 그대로 두고 변동비만 조정하는 편이 안전해 보여요. 목표선은 지난달 평균보다 10% 낮게 잡아 보세요.",
       }),
       mk({
         source: "web", status: "pending", created_at: at(6), replied_at: null,
-        topic: "샘플 회의 · 다음 단계", turn_index: 5, max_turns: 6, turns_left: 1,
-        message: "[자동 회의 5/6] 샘플 회의 · 다음 단계\n\n상대 직전 답변:\n\"샘플 답변\"\n\n이어서 답변해 주세요.",
+        topic: "약정 만료 알림 확인",
+        message: "약정 만료일 알림 문구를 다시 확인해 줘",
       }),
       mk({
-        source: "claude", status: "done", created_at: at(2), replied_at: at(2),
-        topic: "샘플 클로드 메모 2",
-        message: "[클로드 의견] 샘플 클로드 메모 2",
-        reply: "방금 올라온 샘플 답장이에요. 이런 상태가 '방금 답장'으로 표시됩니다.",
+        source: "pickle", status: "done", created_at: at(2), replied_at: at(2),
+        topic: "식단 노트 내보내기",
+        meeting_id: "demo-note-diet",
+        message: "[피클 기록] 식단 노트 내보내기",
+        reply: "공유용 기록 내보내기를 마쳤어요. 이번 주 식단은 표로 정리해 두었어요.",
       }),
     ];
   })();
@@ -261,8 +285,22 @@
     if (flat.length <= limit) return flat;
     return flat.slice(0, limit).trim() + "…";
   }
+  /* 피클·뮤즈·클로드가 스스로 남긴 기록(Note)은 머리말로 주인을 알아봅니다. */
+  const NOTE_PREFIX = /^\[(클로드|피클|뮤즈)\s*(의견|기록|요약|메모)\]/;
+  function noteWho(item) {
+    const found = NOTE_PREFIX.exec(String((item && item.message) || ""));
+    if (!found) return null;
+    if (found[1] === "클로드") return "claude";
+    return found[1] === "피클" ? "pickle" : "muse";
+  }
+  function noteKind(item) {
+    const found = NOTE_PREFIX.exec(String((item && item.message) || ""));
+    return found ? found[2] : "기록";
+  }
   function roleOf(item) {
     if (!item) return "muse";
+    const note = noteWho(item);
+    if (note) return note;
     if (item.source === "claude") return "claude";
     return item.source === "pickle" ? "pickle" : "muse";
   }
@@ -279,10 +317,26 @@
     if (who === "pickle") return "🐥";
     return "🌷";
   }
+  /* 댄핑의 실제 모습: 주황색 둥근 ㄴ 몸체에 두 눈과 작은 미소. */
+  const PICKLE_MARK =
+    '<svg class="pickle-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<path d="M31 26V64H70" fill="none" stroke="#FF8C3A" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="25" cy="31" r="4.9" fill="#40291A"/>' +
+      '<circle cx="36.6" cy="31" r="4.9" fill="#40291A"/>' +
+      '<circle cx="26.7" cy="29.1" r="1.5" fill="#FFFDF8"/>' +
+      '<circle cx="38.3" cy="29.1" r="1.5" fill="#FFFDF8"/>' +
+      '<path d="M28 42q3.4 3.6 6.8 0" fill="none" stroke="#40291A" stroke-width="2.8" stroke-linecap="round"/>' +
+    "</svg>";
+  function markOf(who) {
+    return who === "pickle" ? PICKLE_MARK : avatarOf(who);
+  }
+  function markOfAgent(agent) {
+    return agent.key === "pickle" ? PICKLE_MARK : agent.emoji;
+  }
   function stripHeader(message) {
     let text = String(message || "");
     text = text.replace(/^\[자동 회의 \d+\/\d+\][^\n]*\n+/, "");
-    text = text.replace(/^\[클로드 의견\][^\n]*\n*/, "");
+    text = text.replace(/^\[(클로드|피클|뮤즈)\s*(의견|기록|요약|메모)\]\s*/, "");
     text = text.replace(/^사용자 요청:\n?/, "");
     text = text.replace(/^상대 직전 답변:\n?/, "");
     text = text.replace(/\n+첫 턴으로[\s\S]*$/, "");
@@ -300,11 +354,23 @@
     return stripHeader(item.message);
   }
   function isNote(item) {
-    return /^\[클로드 의견\]/.test(String((item && item.message) || ""));
+    return Boolean(noteWho(item));
   }
   function lineText(item) {
     const own = String(item.reply || "").trim() || stripHeader(item.message);
     return excerpt(own, 400);
+  }
+  /* 말풍선 한 줄: 주제가 있으면 주제를, 없으면 본문 앞부분을 16자로 줄여 씁니다. */
+  function headlineOf(item) {
+    if (!item) return "";
+    let text = String(item.topic || "").trim();
+    if (!text || /^\[/.test(text)) text = stripHeader(item.reply || item.message || "");
+    text = text.replace(/^\[[^\]]*\]\s*/, "").replace(/\s+/g, " ").trim();
+    return text ? excerpt(text, 16) : "";
+  }
+  function bubbleText(key) {
+    const st = agentState(key);
+    return headlineOf(st.focus) || STATUS[st.status].label;
   }
 
   /* ---------------- 주제 분류 ---------------- */
@@ -498,9 +564,9 @@
   function renderPreviewActors() {
     if (!el.previewActors) return;
     el.previewActors.innerHTML = AGENTS.map((agent) => (
-      '<span class="actor idle" style="--x:' + agent.x + '%;--y:' + agent.y + '%">' +
-        '<span class="bubble"><i></i>자리 지킴</span>' +
-        '<span class="face">' + agent.emoji + "</span>" +
+      '<span class="actor ' + (agent.previewStatus || "idle") + '" style="--x:' + agent.x + '%;--y:' + agent.y + '%">' +
+        '<span class="bubble"><span class="bx">' + escapeHtml(agent.preview || "") + "</span></span>" +
+        '<span class="face">' + markOfAgent(agent) + "</span>" +
         '<span class="plate">' + agent.name + "</span>" +
       "</span>"
     )).join("");
@@ -531,6 +597,8 @@
       status: status,
       pending: pending.length,
       last: last || pending[0] || null,
+      // 말풍선은 지금 붙잡고 있는 일(대기 턴)을 먼저, 없으면 최근 답장을 보여 줍니다.
+      focus: pending[0] || last || null,
       lastAt: last ? (last.replied_at || last.created_at) : null,
       count: mine.length,
     };
@@ -568,7 +636,7 @@
       const st = agentState(agent.key);
       return (
         '<button type="button" class="agent-chip ' + st.status + '" data-who="' + agent.key + '">' +
-          '<span class="ava" aria-hidden="true">' + agent.emoji + "</span>" +
+          '<span class="ava" aria-hidden="true">' + markOfAgent(agent) + "</span>" +
           agent.name + ' <span class="st">· ' + STATUS[st.status].label +
           (st.pending ? " " + st.pending : "") + "</span>" +
         "</button>"
@@ -579,12 +647,14 @@
   function renderActors() {
     el.actorLayer.innerHTML = AGENTS.map((agent) => {
       const st = agentState(agent.key);
+      const head = bubbleText(agent.key);
+      const label = agent.name + " " + STATUS[st.status].label + " · " + head + " · 최근 상태 보기";
       return (
         '<button type="button" class="actor ' + st.status + '" data-who="' + agent.key + '" ' +
           'style="--x:' + agent.x + '%;--y:' + agent.y + '%" ' +
-          'aria-label="' + agent.name + " " + STATUS[st.status].label + ' · 최근 상태 보기">' +
-          '<span class="bubble"><i></i>' + STATUS[st.status].label + "</span>" +
-          '<span class="face">' + agent.emoji + "</span>" +
+          'aria-label="' + escapeHtml(label) + '">' +
+          '<span class="bubble"><span class="bx">' + escapeHtml(head) + "</span></span>" +
+          '<span class="face">' + markOfAgent(agent) + "</span>" +
           '<span class="plate">' + agent.name + "</span>" +
         "</button>"
       );
@@ -601,8 +671,8 @@
       const stamp = item.replied_at || item.created_at;
       if (isNote(item)) {
         entries.push({
-          kind: "reply", item: item, who: "claude", stamp: stamp, badge: "",
-          text: item.reply || stripHeader(item.message),
+          kind: "reply", item: item, who: roleOf(item), stamp: stamp, badge: "",
+          text: item.reply || stripHeader(item.message), note: true,
         });
         return;
       }
@@ -638,7 +708,7 @@
     }
     if (entry.kind === "pending") {
       return (
-        '<div class="msg"><div class="avatar ' + entry.who + '" aria-hidden="true">' + avatarOf(entry.who) + "</div>" +
+        '<div class="msg"><div class="avatar ' + entry.who + '" aria-hidden="true">' + markOf(entry.who) + "</div>" +
           '<div class="bubble-wrap"><div class="nameplate">' +
             '<span class="who-' + entry.who + '">' + nameOf(entry.who) + "</span>" +
             (entry.badge ? '<span class="turn-badge">회의 ' + entry.badge + "</span>" : "") +
@@ -648,9 +718,10 @@
       );
     }
     return (
-      '<div class="msg"><div class="avatar ' + entry.who + '" aria-hidden="true">' + avatarOf(entry.who) + "</div>" +
+      '<div class="msg"><div class="avatar ' + entry.who + '" aria-hidden="true">' + markOf(entry.who) + "</div>" +
         '<div class="bubble-wrap"><div class="nameplate">' +
           '<span class="who-' + entry.who + '">' + nameOf(entry.who) + "</span>" +
+          (entry.note ? '<span class="turn-badge note">기록</span>' : "") +
           (entry.badge ? '<span class="turn-badge">회의 ' + entry.badge + "</span>" : "") +
           "<time>" + clockText(entry.stamp) + "</time></div>" +
           '<div class="bubble ' + entry.who + '">' + escapeHtml(entry.text) + "</div>" +
@@ -703,7 +774,7 @@
       const text = entry.kind === "pending" ? "답변을 쓰고 있어요…" : entry.text;
       return (
         '<div class="peek"><span class="ava ' + who + '" aria-hidden="true">' +
-          (who === "me" ? "🙋" : avatarOf(entry.who)) + "</span>" +
+          (who === "me" ? "🙋" : markOf(entry.who)) + "</span>" +
           '<div class="body"><div class="who-line"><b>' + whoName + "</b><time>" + timeAgo(entry.stamp) + "</time></div>" +
           '<div class="text">' + escapeHtml(excerpt(text, 90)) + "</div></div></div>"
       );
@@ -729,17 +800,20 @@
     el.topicList.innerHTML = list.slice(0, 60).map((entry) => {
       const item = entry.item;
       const who = roleOf(item);
-      const head = item.topic || questionText(item);
+      const note = isNote(item);
+      const head = String(item.topic || "").trim() || (note ? stripHeader(item.message) : questionText(item));
+      const body = String(item.reply || "").trim();
       return (
-        '<article class="note-item">' +
+        '<article class="note-item' + (note ? " is-note" : "") + '">' +
           '<div class="note-top">' +
-            '<b class="who-' + who + '">' + avatarOf(who) + " " + nameOf(who) + "</b>" +
+            '<b class="who-' + who + '">' + markOf(who) + " " + nameOf(who) + "</b>" +
+            (note ? '<span class="note-kind">' + escapeHtml(noteKind(item)) + "</span>" : "") +
             '<time>' + timeAgo(item.replied_at || item.created_at) + "</time>" +
             '<span class="note-tag">' + topicLabel(entry.topic) + "</span>" +
             (Number(item.max_turns) > 1 ? '<span class="note-tag">회의 ' + item.turn_index + "/" + item.max_turns + "</span>" : "") +
           "</div>" +
           '<div class="note-text">' + escapeHtml(excerpt(head || "(내용 없음)", 160)) + "</div>" +
-          (item.reply ? '<div class="note-reply">' + escapeHtml(excerpt(item.reply, 200)) + "</div>" : "") +
+          (body ? '<div class="note-reply">' + escapeHtml(excerpt(body, 200)) + "</div>" : "") +
         "</article>"
       );
     }).join("");
@@ -794,7 +868,7 @@
       return (
         '<li class="tl-item"><span class="tl-dot" aria-hidden="true">' + (pending ? "⏳" : "💬") + "</span>" +
           '<div class="tl-body"><div class="tl-line">' +
-            "<b>" + avatarOf(who) + " " + nameOf(who) + "</b>" +
+            "<b>" + markOf(who) + " " + nameOf(who) + "</b>" +
             "<time>" + timeAgo(stamp) + "</time>" +
             '<span class="note-tag">' + (pending ? "대기" : "완료") + "</span>" +
           "</div>" +
@@ -893,7 +967,7 @@
     const agent = agentByKey(key);
     const st = agentState(key);
     state.sheetWho = key;
-    el.sheetAva.textContent = agent.emoji;
+    el.sheetAva.innerHTML = markOf(key);
     el.sheetAva.style.background = key === "pickle" ? "var(--mint)" : key === "muse" ? "var(--lav)" : "var(--peach)";
     el.sheetName.textContent = agent.name;
     el.sheetRole.textContent = agent.role;
