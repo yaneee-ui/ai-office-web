@@ -116,6 +116,7 @@
     goals: [],
     sending: false,
     sheetWho: null,
+    feedCount: 0,
     countdown: FEED_POLL_MS / 1000,
     feedTimer: null,
     clockTimer: null,
@@ -643,9 +644,19 @@
 
   function renderChat() {
     const entries = buildEntries(state.feed);
+    const nearBottom = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 260);
+    const grew = state.feed.length !== state.feedCount;
+    state.feedCount = state.feed.length;
     el.feedEmpty.hidden = entries.length > 0;
     el.feed.innerHTML = entries.map(renderEntry).join("");
     updateStatusBar();
+    if (state.tab === "chat" && (nearBottom || grew)) scrollChatToEnd();
+  }
+
+  function scrollChatToEnd() {
+    requestAnimationFrame(() => {
+      window.scrollTo(0, document.body.scrollHeight);
+    });
   }
 
   function updateStatusBar() {
@@ -1057,6 +1068,7 @@
     if (state.tab === "chat") {
       renderChat();
       if (!state.demo) ackVisible();
+      scrollChatToEnd();
     } else if (state.tab === "log") {
       renderQueue();
       renderTimeline();
@@ -1066,7 +1078,7 @@
     } else {
       renderPeek();
     }
-    window.scrollTo(0, 0);
+    if (state.tab !== "chat") window.scrollTo(0, 0);
   }
 
   /* ---------------- 타이머 ---------------- */
