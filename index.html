@@ -8,7 +8,7 @@
 <meta name="description" content="피클(댄핑)·메타 뮤즈·클로드가 함께 일하는 3D AI 사옥. 단톡방, 주제별 기록, 작업 로그.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=15">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -139,6 +139,30 @@
           <span class="lg off"><i></i>퇴근</span>
           <span class="legend-hint">캐릭터를 누르면 최근 기록이 보여요</span>
         </div>
+      </div>
+
+      <!-- DONE / LIVE 현황 -->
+      <div class="card flow-card">
+        <div class="card-head">
+          <h2>🗂 오늘의 사옥 현황</h2>
+          <span class="muted" id="flowDate"></span>
+        </div>
+        <section class="flow-block done">
+          <div class="flow-head">
+            <span class="flow-dot" aria-hidden="true"></span><b>DONE</b>
+            <span class="flow-sub">오늘 한 일</span>
+            <span class="flow-count" id="doneCount">0건</span>
+          </div>
+          <ul class="flow-list" id="doneList"></ul>
+          <p class="empty small" id="doneEmpty" hidden>아직 마친 일이 없어요.</p>
+        </section>
+        <section class="flow-block live">
+          <div class="flow-head">
+            <span class="flow-dot" aria-hidden="true"></span><b>LIVE</b>
+            <span class="flow-sub">지금 진행 중</span>
+          </div>
+          <div id="liveList" class="flow-live"></div>
+        </section>
       </div>
 
       <div class="side-grid">
@@ -281,7 +305,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="config.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

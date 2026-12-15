@@ -91,7 +91,7 @@
         topic: "12월 넷째 주 계획", turn_index: 4, max_turns: 4, turns_left: 0,
         meeting_id: "demo-week",
         message: "[자동 회의 4/4] 12월 넷째 주 계획\n\n상대 직전 답변:\n\"변동비부터 보는 게 좋아요\"\n\n마지막 턴입니다.",
-        reply: "그럼 이번 주는 '일요일 정리 + 변동비 신호등' 두 가지로 정리해서 굴려 볼게요.",
+        reply: "그럼 이번 주는 '일요일 정리 + 변동비 신호등' 두 가지로 정리해서 굴려 볼게요.\n\n✅ 합의안\n일요일 저녁 자동이체 정리 · 변동비 신호등 점검\n\n⚠️ 반대 의견\n주말 약속이 생기면 밀릴 수 있어요 — 토요일 저녁에 예비 시간을 남겨 두는 게 안전해요.",
       }),
       mk({
         source: "pickle", status: "done", created_at: at(74), replied_at: at(74),
@@ -170,6 +170,11 @@
     kpiToday: $("kpiToday"),
     kpiPending: $("kpiPending"),
     kpiMeetings: $("kpiMeetings"),
+    flowDate: $("flowDate"),
+    doneCount: $("doneCount"),
+    doneList: $("doneList"),
+    doneEmpty: $("doneEmpty"),
+    liveList: $("liveList"),
     agentChips: $("agentChips"),
     sceneSub: $("sceneSub"),
     tabbar: document.querySelector(".tabbar"),
@@ -271,6 +276,10 @@
     const hh = h % 12 === 0 ? 12 : h % 12;
     return ampm + " " + hh + ":" + pad(d.getMinutes());
   }
+  function hhmm(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
   function dayKey(d) {
     const date = d instanceof Date ? d : new Date(d);
     return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
@@ -371,6 +380,56 @@
   function bubbleText(key) {
     const st = agentState(key);
     return headlineOf(st.focus) || STATUS[st.status].label;
+  }
+
+  /* 회의 답변에 섞여 오는 “⚠️ 반대 의견 / ✅ 합의안” 줄을 따로 떼어 냅니다. */
+  const RISK_LABEL = /^(?:[⚠❗]\uFE0F?\s*)?(반대\s*의견|반대\s*변호사|리스크|우려|걸리는\s*점)[\s:：·-]*/;
+  const DEAL_LABEL = /^(?:[✅✔☑]\uFE0F?\s*)?(합의안|최종\s*합의|합의\s*사항)[\s:：·-]*/;
+  function splitCallouts(raw) {
+    const text = String(raw || "");
+    if (!/[⚠✅✔☑]|반대 의견|리스크|합의안|최종 합의/.test(text)) return null;
+    const main = [];
+    const risk = [];
+    const deal = [];
+    let mode = null;
+    text.split("\n").forEach((line) => {
+      const t = line.trim();
+      if (!t) return;
+      const riskHit = RISK_LABEL.exec(t);
+      if (riskHit) {
+        mode = "risk";
+        const rest = t.slice(riskHit[0].length).trim();
+        if (rest) risk.push(rest);
+        return;
+      }
+      const dealHit = DEAL_LABEL.exec(t);
+      if (dealHit) {
+        mode = "deal";
+        const rest = t.slice(dealHit[0].length).trim();
+        if (rest) deal.push(rest);
+        return;
+      }
+      if (mode === "risk") risk.push(t);
+      else if (mode === "deal") deal.push(t);
+      else main.push(t);
+    });
+    if (!risk.length && !deal.length) return null;
+    return {
+      main: main.join("\n").trim(),
+      risk: risk.slice(0, 3).join("\n"),
+      deal: deal.slice(0, 3).join("\n"),
+    };
+  }
+  function renderCallouts(callout) {
+    if (!callout) return "";
+    let html = '<div class="callouts">';
+    if (callout.risk) {
+      html += '<div class="callout risk"><b>⚠️ 반대 의견</b><p>' + escapeHtml(callout.risk) + "</p></div>";
+    }
+    if (callout.deal) {
+      html += '<div class="callout deal"><b>✅ 합의안</b><p>' + escapeHtml(callout.deal) + "</p></div>";
+    }
+    return html + "</div>";
   }
 
   /* ---------------- 주제 분류 ---------------- */
@@ -670,9 +729,11 @@
       const badge = meeting ? item.turn_index + "/" + item.max_turns : "";
       const stamp = item.replied_at || item.created_at;
       if (isNote(item)) {
+        const noteCallout = splitCallouts(item.reply || "");
         entries.push({
           kind: "reply", item: item, who: roleOf(item), stamp: stamp, badge: "",
-          text: item.reply || stripHeader(item.message), note: true,
+          text: noteCallout ? noteCallout.main : (item.reply || stripHeader(item.message)),
+          callout: noteCallout, note: true,
         });
         return;
       }
@@ -686,7 +747,11 @@
         entries.push({ kind: "me", item: item, text: questionText(item) || "(회의 주제)", badge: badge, stamp: item.created_at });
       }
       if (item.status === "done" && item.reply) {
-        entries.push({ kind: "reply", item: item, who: responder, text: item.reply, badge: badge, stamp: stamp });
+        const callout = splitCallouts(item.reply);
+        entries.push({
+          kind: "reply", item: item, who: responder, badge: badge, stamp: stamp,
+          text: callout ? callout.main : item.reply, callout: callout,
+        });
       } else if (item.status === "pending") {
         entries.push({ kind: "pending", item: item, who: responder, badge: badge, stamp: item.created_at });
       }
@@ -724,7 +789,8 @@
           (entry.note ? '<span class="turn-badge note">기록</span>' : "") +
           (entry.badge ? '<span class="turn-badge">회의 ' + entry.badge + "</span>" : "") +
           "<time>" + clockText(entry.stamp) + "</time></div>" +
-          '<div class="bubble ' + entry.who + '">' + escapeHtml(entry.text) + "</div>" +
+          (entry.text ? '<div class="bubble ' + entry.who + '">' + escapeHtml(entry.text) + "</div>" : "") +
+          renderCallouts(entry.callout) +
         "</div></div>"
     );
   }
@@ -878,10 +944,64 @@
     if (!items.length) el.timeline.innerHTML = '<li class="tl-item"><div class="tl-body"><div class="tl-text">아직 활동이 없어요.</div></div></li>';
   }
 
+  /* ---------------- 렌더: DONE / LIVE 현황 ---------------- */
+  function flowTitle(item) {
+    const text = String(item.topic || "").trim() || stripHeader(item.message);
+    return excerpt(text.replace(/^\[[^\]]*\]\s*/, ""), 26);
+  }
+  function renderFlow() {
+    const today = dayKey(new Date());
+    const done = state.feed
+      .filter((item) => item.status === "done")
+      .sort((a, b) => String(b.replied_at || b.created_at).localeCompare(String(a.replied_at || a.created_at)));
+    const todayDone = done.filter((item) => dayKey(item.replied_at || item.created_at) === today);
+    const shown = (todayDone.length ? todayDone : done).slice(0, 4);
+    el.flowDate.textContent = todayDone.length
+      ? (new Date().getMonth() + 1) + "/" + new Date().getDate() + " 오늘"
+      : "가장 최근 기록";
+    el.doneCount.textContent = (todayDone.length || done.length) + "건";
+    el.doneEmpty.hidden = shown.length > 0;
+    el.doneList.innerHTML = shown.map((item) => {
+      const who = roleOf(item);
+      return (
+        '<li class="flow-row">' +
+          '<span class="flow-badge ' + who + '">' + markOf(who) + nameOf(who) + "</span>" +
+          '<span class="flow-title">' + escapeHtml(flowTitle(item)) + "</span>" +
+          "<time>" + hhmm(item.replied_at || item.created_at) + "</time>" +
+        "</li>"
+      );
+    }).join("");
+
+    const pending = state.feed.filter((item) => item.status === "pending").slice(0, 2);
+    if (!pending.length) {
+      el.liveList.innerHTML = '<p class="flow-idle">지금은 모두 대기 중이에요 🌸</p>';
+      return;
+    }
+    el.liveList.innerHTML = pending.map((item) => {
+      const who = roleOf(item);
+      const maxTurns = Number(item.max_turns) || 1;
+      const turn = Number(item.turn_index) || 1;
+      const pct = maxTurns > 1 ? Math.round(Math.min(1, turn / maxTurns) * 100) : 100;
+      const right = maxTurns > 1
+        ? turn + "/" + maxTurns + "턴 · " + Math.max(0, maxTurns - turn) + "턴 남음"
+        : "답변 대기";
+      return (
+        '<div class="flow-live-row">' +
+          '<span class="flow-badge ' + who + '">' + markOf(who) + nameOf(who) + "</span>" +
+          '<span class="flow-title">' + escapeHtml(flowTitle(item)) + "</span>" +
+        "</div>" +
+        '<div class="flow-bar' + (maxTurns > 1 ? "" : " wait") + '"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="flow-bar-info"><span>' + (maxTurns > 1 ? "회의 진행" : "답변 작성 중") +
+          "</span><span>" + right + "</span></div>"
+      );
+    }).join("");
+  }
+
   function renderAll() {
     renderKpi();
     renderAgentChips();
     renderActors();
+    renderFlow();
     renderPeek();
     renderTopics();
     renderQueue();

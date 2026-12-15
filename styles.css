@@ -602,6 +602,55 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: #FFF0DE; border: 1px solid #F7DDBF; border-radius: 999px; padding: 0 6px;
 }
 .turn-badge.note { color: #C4762A; background: #FFF1E2; border-color: #F7DDBF; }
+
+/* ───────────── DONE / LIVE 현황 ───────────── */
+.flow-card { display: grid; gap: 9px; }
+.flow-block {
+  display: grid; gap: 7px; padding: 9px 11px 10px;
+  border-radius: 16px; border: 1px solid #F1E8FA; background: #FFFCFE;
+}
+.flow-block.done { background: linear-gradient(175deg, #F7FDFA, #FFFEFB); border-color: #DCF1E6; }
+.flow-block.live { background: linear-gradient(175deg, #FFF8FB, #FFFCFE); border-color: #FCE3EC; }
+.flow-head { display: flex; align-items: center; gap: 6px; }
+.flow-head b { font-size: 11px; font-weight: 900; letter-spacing: .04em; }
+.flow-block.done .flow-head b { color: #2E8B66; }
+.flow-block.live .flow-head b { color: #C9537C; }
+.flow-dot { width: 7px; height: 7px; border-radius: 50%; }
+.flow-block.done .flow-dot { background: #57C79A; }
+.flow-block.live .flow-dot { background: #FF7FA8; box-shadow: 0 0 0 3px #FFE7EF; animation: flowPulse 2.4s ease-in-out infinite; }
+@keyframes flowPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.flow-sub { font-size: 11px; font-weight: 700; color: var(--muted); }
+.flow-count { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+.flow-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.flow-row, .flow-live-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.flow-badge {
+  flex: none; display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid transparent;
+}
+.flow-badge .pickle-mark { width: 1.1em; height: 1.1em; }
+.flow-badge.pickle { background: var(--mint); border-color: var(--mint-2); color: var(--mint-ink); }
+.flow-badge.muse { background: var(--lav); border-color: var(--lav-2); color: var(--lav-ink); }
+.flow-badge.claude { background: var(--peach); border-color: var(--peach-2); color: var(--peach-ink); }
+.flow-title {
+  flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: var(--ink-soft);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.flow-row time { flex: none; font-size: 10.5px; font-weight: 700; color: #B4AEC6; }
+.flow-live { display: grid; gap: 7px; }
+.flow-bar { height: 6px; border-radius: 999px; background: #F2EAF8; overflow: hidden; }
+.flow-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFC0D4, #C4ABF9); }
+.flow-bar.wait i { animation: flowPulse 1.8s ease-in-out infinite; }
+.flow-bar-info { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700; color: var(--muted); }
+.flow-idle { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+
+/* ───────────── 회의 리스크 · 합의안 하이라이트 ───────────── */
+.callouts { display: grid; gap: 5px; margin-top: 2px; }
+.callout { border-radius: 13px; padding: 7px 10px; border: 1px solid; }
+.callout b { display: block; font-size: 10.5px; font-weight: 900; margin-bottom: 2px; }
+.callout p { margin: 0; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.callout.risk { background: #FFF3F7; border-color: #FFD5E3; color: #8E3B58; }
+.callout.deal { background: #F2FCF7; border-color: #CBEEDC; color: #22694C; }
 .note-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .note-top b { font-size: 11.5px; font-weight: 800; }
 .note-top time { font-size: 10px; color: var(--muted); font-weight: 600; }
