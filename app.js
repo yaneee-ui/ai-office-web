@@ -12,6 +12,7 @@
   const TARGET_KEY = "ai-office.target";
   const TURNS_KEY = "ai-office.turns";
   const GOALS_KEY = "ai-office.goals";
+  const RESUME_KEY = "ai-office.resume";
 
   const FEED_POLL_MS = 28000;
 
@@ -101,6 +102,19 @@
         reply: "그럼 이번 주는 '일요일 정리 + 변동비 신호등' 두 가지로 정리해서 굴려 볼게요.\n\n✅ 합의안\n일요일 저녁 자동이체 정리 · 변동비 신호등 점검\n\n⚠️ 반대 의견\n주말 약속이 생기면 밀릴 수 있어요 — 토요일 저녁에 예비 시간을 남겨 두는 게 안전해요.",
       }),
       mk({
+        source: "agent-room", status: "done", created_at: at(46), replied_at: at(44),
+        topic: "2027 자산 증식 계획", turn_index: 1, max_turns: 4, turns_left: 3,
+        meeting_id: "demo-live",
+        message: "[자동 회의 1/4] 2027 자산 증식 계획\n\n사용자 요청:\n2027년 자산 증식 계획을 회의로 정리해 줘.\n\n첫 턴으로 기회·아이디어를 내 주세요.",
+        reply: "적금은 지금처럼 유지하고, 남는 돈은 ISA 적립식으로 돌리는 안을 먼저 보고 싶어요.\n\n⚠️ 반대 의견: 변동비가 많은 달에는 적립이 밀릴 수 있어요.",
+      }),
+      mk({
+        source: "pickle", status: "pending", created_at: at(14), replied_at: null,
+        topic: "2027 자산 증식 계획", turn_index: 2, max_turns: 4, turns_left: 2,
+        meeting_id: "demo-live",
+        message: "[자동 회의 2/4] 2027 자산 증식 계획\n\n상대 직전 답변:\n\"적금은 유지하고 ISA 적립식으로\"\n\n이어서 답변해 주세요.",
+      }),
+      mk({
         source: "pickle", status: "done", created_at: at(74), replied_at: at(74),
         topic: "머니로그 4색 개편",
         meeting_id: "demo-note-money",
@@ -146,6 +160,9 @@
     topic: "all",
     goals: [],
     sending: false,
+    stopping: false,
+    resume: null,
+    resumed: [],
     sheetWho: null,
     feedCount: 0,
     countdown: FEED_POLL_MS / 1000,
@@ -182,6 +199,13 @@
     doneList: $("doneList"),
     doneEmpty: $("doneEmpty"),
     liveList: $("liveList"),
+    meetingBar: $("meetingBar"),
+    meetingBarTitle: $("meetingBarTitle"),
+    meetingBarCount: $("meetingBarCount"),
+    meetingBarList: $("meetingBarList"),
+    resumeChip: $("resumeChip"),
+    resumeLabel: $("resumeLabel"),
+    resumeClose: $("resumeClose"),
     agentChips: $("agentChips"),
     sceneSub: $("sceneSub"),
     tabbar: document.querySelector(".tabbar"),
@@ -412,6 +436,16 @@
     }
     return stripHeader(item.message);
   }
+  /* 멈춘 회의를 이어서 말할 때는 맥락 머리말을 떼고 연희님이 쓴 말만 보여 줍니다. */
+  function ownWords(message) {
+    const raw = String(message || "");
+    const marker = "연희님 추가 의견:";
+    const at = raw.indexOf(marker);
+    if (at < 0) return "";
+    return raw.slice(at + marker.length)
+      .replace(/\n+(첫 턴으로|이어서 답변해 주세요|마지막 턴입니다)[\s\S]*$/, "")
+      .trim();
+  }
   function isNote(item) {
     return Boolean(noteWho(item));
   }
@@ -430,6 +464,156 @@
   function bubbleText(key) {
     const st = agentState(key);
     return headlineOf(st.focus) || STATUS[st.status].label;
+  }
+
+  /* ---------------- 회의 멈춤 · 이어서 말하기 ---------------- */
+  /* 회의 하나는 여러 턴(항목)으로 이루어져 있습니다. 상태별로 회의 단위로 묶어
+     '진행 중' 과 '중단됨' 카드를 만들고, 멈춤·이어서 말하기에서 같은 묶음을 씁니다. */
+  function meetingGroups(status) {
+    const byId = {};
+    state.feed.forEach((item) => {
+      if (!item.meeting_id || Number(item.max_turns) < 2) return;
+      const group = byId[item.meeting_id] ||
+        (byId[item.meeting_id] = { id: item.meeting_id, topic: item.topic || "", items: [] });
+      group.items.push(item);
+      if (!group.topic && item.topic) group.topic = item.topic;
+    });
+    return Object.keys(byId).map((key) => {
+      const group = byId[key];
+      const mine = group.items.slice().sort((a, b) => Number(a.turn_index || 0) - Number(b.turn_index || 0));
+      const picked = mine.filter((item) => item.status === status);
+      if (!picked.length) return null;
+      const latest = picked[picked.length - 1];
+      return {
+        id: group.id,
+        topic: excerpt(group.topic || "", 40) || "회의",
+        items: mine,
+        current: latest,
+        maxTurns: Number(latest.max_turns) || 4,
+        turn: Number(latest.turn_index) || 1,
+        at: latest.created_at,
+      };
+    }).filter(Boolean).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  }
+  function runningMeetings() {
+    return meetingGroups("pending");
+  }
+  function stoppedMeetings() {
+    const resumed = state.resumed || [];
+    return meetingGroups("stopped").filter((meeting) => resumed.indexOf(meeting.id) < 0);
+  }
+  function meetingSummary(meeting) {
+    const lines = meeting.items
+      .filter((item) => item.reply && String(item.reply).trim())
+      .slice(-2)
+      .map((item) => nameOf(roleOf(item)) + ": " + excerpt(item.reply, 140));
+    return lines.length ? lines.join("\n") : "이전 답변 없음";
+  }
+  function resumeMessage(resume, text) {
+    const summary = String(resume.summary || "").trim() || "이전 답변 없음";
+    return "[이전 회의 이어서: " + resume.topic + "]\n" +
+      "이전 논의 요약: " + summary + "\n\n" +
+      "연희님 추가 의견:\n" + text;
+  }
+  function loadResume() {
+    try {
+      const raw = sessionStorage.getItem(RESUME_KEY);
+      const saved = raw ? JSON.parse(raw) : null;
+      state.resume = saved && saved.resume && saved.resume.meetingId ? saved.resume : null;
+      state.resumed = saved && Array.isArray(saved.resumed) ? saved.resumed : [];
+    } catch (error) {
+      state.resume = null;
+      state.resumed = [];
+    }
+  }
+  function saveResume() {
+    try {
+      sessionStorage.setItem(RESUME_KEY, JSON.stringify({ resume: state.resume, resumed: state.resumed }));
+    } catch (error) { /* noop */ }
+  }
+  /* 저장해 둔 '이어서 말하기'가 사라진 회의를 가리키면 조용히 접습니다. */
+  function pruneResume() {
+    if (!state.resume) return;
+    const found = meetingGroups("stopped").concat(runningMeetings())
+      .find((meeting) => meeting.id === state.resume.meetingId);
+    if (!found) {
+      state.resume = null;
+      saveResume();
+      return;
+    }
+    state.resume.topic = found.topic || state.resume.topic;
+    state.resume.summary = meetingSummary(found);
+  }
+  function setResume(meeting) {
+    state.resume = { meetingId: meeting.id, topic: meeting.topic, summary: meetingSummary(meeting) };
+    saveResume();
+  }
+  function beginResume(meetingId) {
+    const meeting = meetingGroups("stopped").concat(runningMeetings())
+      .find((entry) => entry.id === meetingId);
+    if (!meeting) return;
+    setResume(meeting);
+    renderAll();
+    switchTab("chat");
+    focusComposer();
+  }
+  function focusComposer() {
+    const input = $("roomInput");
+    try {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    } catch (error) { /* noop */ }
+  }
+  function renderResumeChip() {
+    const resume = state.resume;
+    el.resumeChip.hidden = !resume;
+    const input = $("roomInput");
+    if (resume) {
+      el.resumeLabel.textContent = "💬 '" + resume.topic + "' 이어서 말하기";
+      input.placeholder = "멈춘 회의에 이어서 할 말을 적어 주세요";
+      return;
+    }
+    input.placeholder = state.target === "meeting"
+      ? "회의 주제나 첫 아이디어를 적어 주세요"
+      : "@" + agentByKey(state.target).name + "에게 한마디";
+  }
+  function demoStopMeeting(meetingId) {
+    const now = new Date().toISOString();
+    state.feed = state.feed.map((item) => (
+      item.meeting_id === meetingId && item.status === "pending"
+        ? Object.assign({}, item, { status: "stopped", turns_left: 0, replied_at: item.replied_at || now, stopped_at: now })
+        : item
+    ));
+    return true;
+  }
+  async function stopMeeting(meetingId) {
+    if (state.stopping) return;
+    const meeting = runningMeetings().find((entry) => entry.id === meetingId);
+    if (!meeting) return;
+    state.stopping = true;
+    document.querySelectorAll('[data-stop="' + meetingId + '"]').forEach((button) => { button.disabled = true; });
+    try {
+      if (state.demo) {
+        demoStopMeeting(meetingId);
+      } else {
+        await api("/api/muse-chat/meeting/stop", { method: "POST", body: { meeting_id: meetingId } });
+        await syncFeed(true);
+      }
+      // 멈춤이 실제로 끝난 뒤에 입력창을 잡습니다(실패했는데 "이어서 말하기"로
+      // 넘어가면 회의가 아직 도는 줄 모른 채 새 회의를 열게 되니).
+      const stopped = meetingGroups("stopped").find((entry) => entry.id === meetingId);
+      setResume(stopped || meeting);
+      renderAll();
+      switchTab("chat");
+      focusComposer();
+      toast(state.demo
+        ? "⏸️ 미리보기 · 회의를 멈췄어요 (실제 전송은 아니에요)"
+        : "⏸️ 회의를 멈췄어요 · 아래에 이어서 할 말을 적어 주세요", 3200);
+    } catch (error) {
+      if (error.message !== "unauthorized") toast(error.message);
+    } finally {
+      state.stopping = false;
+    }
   }
 
   /* 회의 답변에 섞여 오는 “⚠️ 반대 의견 / ✅ 합의안” 줄을 따로 떼어 냅니다. */
@@ -779,6 +963,7 @@
       const responder = roleOf(item);
       const badge = meeting ? item.turn_index + "/" + item.max_turns : "";
       const stamp = item.replied_at || item.created_at;
+      let emittedStopped = false;
       if (isNote(item)) {
         const noteCallout = splitCallouts(item.reply || "");
         entries.push({
@@ -789,13 +974,21 @@
         return;
       }
       if (meeting && Number(item.turn_index) >= 2) {
-        entries.push({
-          kind: "badge", item: item, stamp: item.created_at,
-          text: "🤝 회의 " + item.turn_index + "/" + item.max_turns + " · " +
-            nameOf(responder) + (item.status === "done" ? "에게 전달됨" : "에게 전달 중"),
-        });
+        if (item.status === "stopped") {
+          emittedStopped = true;
+          entries.push({
+            kind: "stopped", item: item, stamp: item.stopped_at || item.created_at,
+            text: "⏸️ " + nameOf(responder) + " " + item.turn_index + "/" + item.max_turns + "턴에서 회의 중단됨",
+          });
+        } else {
+          entries.push({
+            kind: "badge", item: item, stamp: item.created_at,
+            text: "🤝 회의 " + item.turn_index + "/" + item.max_turns + " · " +
+              nameOf(responder) + (item.status === "done" ? "에게 전달됨" : "에게 전달 중"),
+          });
+        }
       } else {
-        entries.push({ kind: "me", item: item, text: questionText(item) || "(회의 주제)", badge: badge, stamp: item.created_at });
+        entries.push({ kind: "me", item: item, text: ownWords(item.message) || questionText(item) || "(회의 주제)", badge: badge, stamp: item.created_at });
       }
       if (item.status === "done" && item.reply) {
         const callout = splitCallouts(item.reply);
@@ -805,13 +998,18 @@
         });
       } else if (item.status === "pending") {
         entries.push({ kind: "pending", item: item, who: responder, badge: badge, stamp: item.created_at });
-      }
-    });
+      } else if (item.status === "stopped" && !emittedStopped) {
+        entries.push({
+          kind: "stopped", item: item, stamp: item.stopped_at || item.created_at,
+          text: "⏸️ 회의 중단됨 · " + item.turn_index + "/" + item.max_turns + "턴에서 멈췄어요",
+        });
+      }    });
     return entries;
   }
 
   function renderEntry(entry) {
     if (entry.kind === "badge") return '<div class="badge-line">' + escapeHtml(entry.text) + "</div>";
+    if (entry.kind === "stopped") return '<div class="badge-line stopped">' + escapeHtml(entry.text) + "</div>";
     if (entry.kind === "me") {
       return (
         '<div class="msg me"><div class="bubble-wrap">' +
@@ -882,7 +1080,7 @@
 
   function renderPeek() {
     const entries = buildEntries(state.feed).slice(-4).reverse();
-    const top = entries.filter((entry) => entry.kind !== "badge").slice(0, 3);
+    const top = entries.filter((entry) => entry.kind !== "badge" && entry.kind !== "stopped").slice(0, 3);
     el.peekEmpty.hidden = top.length > 0;
     el.peekTime.textContent = top[0] && top[0].stamp ? timeAgo(top[0].stamp) : "";
     el.peekList.innerHTML = top.map((entry) => {
@@ -981,13 +1179,14 @@
     el.timeline.innerHTML = items.map((item) => {
       const who = roleOf(item);
       const pending = item.status === "pending";
+      const paused = item.status === "stopped";
       const stamp = item.replied_at || item.created_at;
       return (
-        '<li class="tl-item"><span class="tl-dot" aria-hidden="true">' + (pending ? "⏳" : "💬") + "</span>" +
+        '<li class="tl-item"><span class="tl-dot" aria-hidden="true">' + (paused ? "⏸️" : pending ? "⏳" : "💬") + "</span>" +
           '<div class="tl-body"><div class="tl-line">' +
             "<b>" + markOf(who) + " " + nameOf(who) + "</b>" +
             "<time>" + timeAgo(stamp) + "</time>" +
-            '<span class="note-tag">' + (pending ? "대기" : "완료") + "</span>" +
+            '<span class="note-tag">' + (paused ? "중단" : pending ? "대기" : "완료") + "</span>" +
           "</div>" +
           '<div class="tl-text">' + escapeHtml(lineText(item)) + "</div></div></li>"
       );
@@ -1023,36 +1222,111 @@
       );
     }).join("");
 
-    const pending = state.feed.filter((item) => item.status === "pending").slice(0, 2);
-    if (!pending.length) {
+    const running = runningMeetings();
+    const stopped = stoppedMeetings().slice(0, 1);
+    const singles = state.feed
+      .filter((item) => item.status === "pending" && Number(item.max_turns) < 2)
+      .slice(0, 2);
+    if (!running.length && !stopped.length && !singles.length) {
       el.liveList.innerHTML = '<p class="flow-idle">지금은 모두 대기 중이에요 🌸</p>';
       return;
     }
-    el.liveList.innerHTML = pending.map((item) => {
-      const who = roleOf(item);
-      const maxTurns = Number(item.max_turns) || 1;
-      const turn = Number(item.turn_index) || 1;
-      const pct = maxTurns > 1 ? Math.round(Math.min(1, turn / maxTurns) * 100) : 100;
-      const right = maxTurns > 1
-        ? turn + "/" + maxTurns + "턴 · " + Math.max(0, maxTurns - turn) + "턴 남음"
-        : "답변 대기";
-      return (
-        '<div class="flow-live-row">' +
-          '<span class="flow-badge ' + who + '">' + markOf(who) + nameOf(who) + "</span>" +
-          '<span class="flow-title">' + escapeHtml(flowTitle(item)) + "</span>" +
-        "</div>" +
-        '<div class="flow-bar' + (maxTurns > 1 ? "" : " wait") + '"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="flow-bar-info"><span>' + (maxTurns > 1 ? "회의 진행" : "답변 작성 중") +
-          "</span><span>" + right + "</span></div>"
+    const parts = [];
+    running.forEach((meeting) => {
+      const who = roleOf(meeting.current);
+      const maxTurns = meeting.maxTurns;
+      const turn = meeting.turn;
+      const pct = Math.round(Math.min(1, turn / maxTurns) * 100);
+      parts.push(
+        '<div class="flow-live-group">' +
+          '<div class="flow-live-row">' +
+            '<span class="flow-badge ' + who + '">' + markOf(who) + nameOf(who) + "</span>" +
+            '<span class="flow-title">' + escapeHtml(meeting.topic) + "</span>" +
+            '<button type="button" class="stop-btn" data-stop="' + escapeHtml(meeting.id) + '" ' +
+              'aria-label="' + escapeHtml(meeting.topic) + ' 회의 멈춤">⏸️ 회의 멈춤</button>' +
+          "</div>" +
+          '<div class="flow-bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="flow-bar-info"><span>회의 진행</span><span>' + turn + "/" + maxTurns +
+            "턴 · " + Math.max(0, maxTurns - turn) + "턴 남음</span></div>" +
+        "</div>"
       );
-    }).join("");
+    });
+    stopped.forEach((meeting) => {
+      parts.push(
+        '<div class="flow-live-group stopped">' +
+          '<div class="flow-live-row">' +
+            '<span class="flow-badge paused" aria-hidden="true">⏸️</span>' +
+            '<span class="flow-title">' + escapeHtml(meeting.topic) + "</span>" +
+            '<button type="button" class="resume-btn" data-resume="' + escapeHtml(meeting.id) + '">💬 이어서 말하기</button>' +
+          "</div>" +
+          '<div class="flow-bar-info"><span>⏸️ 중단됨</span><span>' + meeting.turn + "/" + meeting.maxTurns +
+            "턴에서 멈춤</span></div>" +
+        "</div>"
+      );
+    });
+    singles.forEach((item) => {
+      const who = roleOf(item);
+      parts.push(
+        '<div class="flow-live-group">' +
+          '<div class="flow-live-row">' +
+            '<span class="flow-badge ' + who + '">' + markOf(who) + nameOf(who) + "</span>" +
+            '<span class="flow-title">' + escapeHtml(flowTitle(item)) + "</span>" +
+          "</div>" +
+          '<div class="flow-bar wait"><i style="width:100%"></i></div>' +
+          '<div class="flow-bar-info"><span>답변 작성 중</span><span>답변 대기</span></div>' +
+        "</div>"
+      );
+    });
+    el.liveList.innerHTML = parts.join("");
+  }
+
+  /* 단톡방 입력창 바로 위의 '진행 중인 회의' 배너. 멈춘 회의는 이어서 말하기 칩이
+     떠 있는 동안에는 숨기고, 칩을 닫으면 다시 나와 길을 잃지 않게 합니다. */
+  function renderMeetingBar() {
+    const running = runningMeetings();
+    const resumeId = state.resume ? state.resume.meetingId : null;
+    const stopped = stoppedMeetings().filter((meeting) => meeting.id !== resumeId);
+    const empty = !running.length && !stopped.length;
+    el.meetingBar.hidden = empty;
+    if (empty) {
+      el.meetingBarList.innerHTML = "";
+      el.meetingBarCount.textContent = "";
+      return;
+    }
+    el.meetingBarCount.textContent = running.length ? running.length + "개 진행 중" : "이어서 말할 수 있어요";
+    el.meetingBarTitle.textContent = running.length ? "🤝 진행 중인 회의" : "⏸️ 멈춘 회의";
+    const rows = [];
+    running.forEach((meeting) => {
+      rows.push(
+        '<div class="meeting-item running">' +
+          '<span class="meeting-ico" aria-hidden="true">🤝</span>' +
+          '<span class="meeting-body"><b>' + escapeHtml(meeting.topic) + "</b>" +
+            "<small>" + meeting.turn + "/" + meeting.maxTurns + "턴 · " + nameOf(roleOf(meeting.current)) + " 차례</small></span>" +
+          '<button type="button" class="stop-btn" data-stop="' + escapeHtml(meeting.id) + '">⏸️ 회의 멈춤</button>' +
+        "</div>"
+      );
+    });
+    stopped.forEach((meeting) => {
+      rows.push(
+        '<div class="meeting-item stopped">' +
+          '<span class="meeting-ico" aria-hidden="true">⏸️</span>' +
+          '<span class="meeting-body"><b>' + escapeHtml(meeting.topic) + "</b>" +
+            "<small>중단됨 · " + meeting.turn + "/" + meeting.maxTurns + "턴에서 멈춤</small></span>" +
+          '<button type="button" class="resume-btn" data-resume="' + escapeHtml(meeting.id) + '">💬 이어서 말하기</button>' +
+        "</div>"
+      );
+    });
+    el.meetingBarList.innerHTML = rows.join("");
   }
 
   function renderAll() {
+    pruneResume();
     renderKpi();
     renderAgentChips();
     renderActors();
     renderFlow();
+    renderMeetingBar();
+    renderResumeChip();
     renderPeek();
     renderTopics();
     renderQueue();
@@ -1186,7 +1460,7 @@
   }
 
   /* ---------------- 보내기 ---------------- */
-  async function sendTo(target, text) {
+  async function sendTo(target, text, extra) {
     const meeting = target === "meeting";
     const source = meeting ? "web" : SOURCE_OF[target];
     const body = {
@@ -1194,6 +1468,7 @@
       source: source,
       meeting_turns: meeting ? state.turns : 1,
     };
+    if (extra && extra.topic) body.topic = extra.topic;
     if (state.demo) {
       toast("미리보기 모드에서는 실제로 전송되지 않아요");
       return false;
@@ -1202,21 +1477,69 @@
     return true;
   }
 
+  function finishResume(resume) {
+    if (!resume) return;
+    state.resumed = (state.resumed || []).concat([resume.meetingId]).slice(-40);
+    state.resume = null;
+    saveResume();
+    renderResumeChip();
+  }
+  /* 미리보기에서는 전송 대신 화면 안에서만 새 회의 카드를 만들어 흐름을 보여 줍니다. */
+  function demoAppendMeeting(message, resume) {
+    const now = new Date().toISOString();
+    const topic = resume ? resume.topic : excerpt(String(message).split("\n")[0], 40);
+    const maxTurns = state.turns;
+    const id = "demo" + Math.random().toString(16).slice(2, 8);
+    state.feed = state.feed.concat([{
+      id: id,
+      message: "[자동 회의 1/" + maxTurns + "] " + topic + "\n\n사용자 요청:\n" + message +
+        "\n\n첫 턴으로 기회·아이디어를 내 주세요.",
+      source: "agent-room",
+      status: "pending",
+      reply: null,
+      created_at: now,
+      replied_at: null,
+      acked: false,
+      acked_at: null,
+      meeting_id: "demo-" + id,
+      topic: topic,
+      turn_index: 1,
+      max_turns: maxTurns,
+      turns_left: Math.max(0, maxTurns - 1),
+    }]);
+  }
+
   async function sendComposer() {
     const input = $("roomInput");
     const text = input.value.trim();
     if (!text || state.sending) return;
+    const resume = state.resume;
+    const target = resume ? "meeting" : state.target;
+    const message = resume ? resumeMessage(resume, text) : text;
     state.sending = true;
     $("roomSend").disabled = true;
     try {
-      const ok = await sendTo(state.target, text);
+      if (resume) setTarget("meeting");
+      if (state.demo && resume) {
+        demoAppendMeeting(message, resume);
+        input.value = "";
+        autosize(input);
+        finishResume(resume);
+        renderAll();
+        toast("미리보기 · 이전 회의 맥락을 붙여 새 회의를 열었어요");
+        return;
+      }
+      const ok = await sendTo(target, message, resume ? { topic: resume.topic } : null);
       if (ok) {
         input.value = "";
         autosize(input);
+        finishResume(resume);
         await syncFeed(true);
-        toast(state.target === "meeting"
-          ? "회의를 열었어요 · " + state.turns + "턴"
-          : agentByKey(state.target).name + "에게 보냈어요");
+        toast(resume
+          ? "이전 회의 맥락을 붙여 새 회의로 이어 갈게요 · " + state.turns + "턴"
+          : target === "meeting"
+            ? "회의를 열었어요 · " + state.turns + "턴"
+            : agentByKey(target).name + "에게 보냈어요");
       }
     } catch (error) {
       if (error.message !== "unauthorized") toast(error.message);
@@ -1248,6 +1571,12 @@
 
   function setTarget(target) {
     state.target = ["meeting", "pickle", "muse", "claude"].indexOf(target) >= 0 ? target : "meeting";
+    // 회의가 아닌 대상을 고르면 '이어서 말하기' 맥락은 집어 둡니다.
+    if (state.target !== "meeting" && state.resume) {
+      state.resume = null;
+      saveResume();
+      renderResumeChip();
+    }
     sessionStorage.setItem(TARGET_KEY, state.target);
     document.querySelectorAll("#targetChips .tchip").forEach((chip) => {
       const on = chip.dataset.target === state.target;
@@ -1291,7 +1620,7 @@
   async function ackVisible() {
     if (document.hidden) return;
     const ids = state.feed
-      .filter((item) => item.status === "done" && item.acked !== true)
+      .filter((item) => (item.status === "done" || item.status === "stopped") && item.acked !== true)
       .map((item) => item.id);
     if (!ids.length) return;
     try {
@@ -1387,6 +1716,9 @@
     setLive("unknown");
     setTarget(sessionStorage.getItem(TARGET_KEY) || "meeting");
     setTurns(Number(sessionStorage.getItem(TURNS_KEY)) || 4);
+    // 저장해 둔 '이어서 말하기'는 대상 복원 뒤에 읽습니다
+    // (대상이 회의가 아니면 위 setTarget 이 맥락을 접어 버리기 때문).
+    loadResume();
     switchTab(sessionStorage.getItem(TAB_KEY) || "building");
     renderAll();
     syncFeed(true);
@@ -1408,6 +1740,7 @@
     renderGoals();
     setTarget(sessionStorage.getItem(TARGET_KEY) || "meeting");
     setTurns(Number(sessionStorage.getItem(TURNS_KEY)) || 4);
+    loadResume();
     switchTab(sessionStorage.getItem(TAB_KEY) || "building");
     renderAll();
     renderSyncLabel();
@@ -1462,6 +1795,30 @@
   });
   roomInput.addEventListener("input", () => autosize(roomInput));
   el.refreshRoom.addEventListener("click", () => { syncFeed(true); toast("새로고침했어요"); });
+
+  /* ⏸️ 회의 멈춤 · 💬 이어서 말하기 버튼은 렌더할 때마다 새로 그려지므로
+     문서 위에서 한 번만 받아 둡니다. */
+  document.addEventListener("click", (event) => {
+    const node = event.target instanceof Element ? event.target : null;
+    if (!node) return;
+    const stopBtn = node.closest("[data-stop]");
+    if (stopBtn) {
+      event.preventDefault();
+      stopMeeting(stopBtn.getAttribute("data-stop"));
+      return;
+    }
+    const resumeBtn = node.closest("[data-resume]");
+    if (resumeBtn) {
+      event.preventDefault();
+      beginResume(resumeBtn.getAttribute("data-resume"));
+    }
+  });
+  el.resumeClose.addEventListener("click", () => {
+    state.resume = null;
+    saveResume();
+    renderAll();
+    toast("이어서 말하기를 접었어요 · 회의 배너에서 다시 열 수 있어요");
+  });
 
   el.topicChips.addEventListener("click", (event) => {
     const chip = event.target.closest("[data-topic]");

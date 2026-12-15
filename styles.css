@@ -579,6 +579,51 @@ img.pickle-mark { object-fit: contain; object-position: center; }
 }
 .input-row .send { flex: none; height: 44px; padding: 0 18px; border-radius: 15px; }
 
+/* ⏸️ 멈춘 회의를 이어서 말하는 입력창 위 칩 */
+.resume-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: linear-gradient(170deg, #F7F0FF, #F1E7FF);
+  border: 1.5px solid #E0D0FA; border-radius: 13px;
+  padding: 6px 8px 6px 11px;
+  animation: chipIn .18s ease-out;
+}
+@keyframes chipIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.resume-label {
+  flex: 1; min-width: 0; font-size: 12px; font-weight: 800; color: var(--lav-ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.resume-close {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid #DFCEF8; background: #fff; color: #8B6DC4;
+  font-size: 11px; font-weight: 900; line-height: 1;
+  display: grid; place-items: center; padding: 0;
+}
+.resume-close:hover { background: #F7F0FF; }
+
+/* 단톡방 입력창 위 '진행 중인 회의' 배너 */
+.meeting-bar {
+  display: grid; gap: 6px;
+  background: linear-gradient(175deg, #FFF8FB, #FFFAFE);
+  border: 1.5px solid #FCE3EC; border-radius: 17px;
+  padding: 9px 11px 10px;
+}
+.meeting-bar-head { display: flex; align-items: center; gap: 6px; }
+.meeting-bar-title { font-size: 11px; font-weight: 900; color: #C9537C; letter-spacing: .02em; }
+.meeting-bar-count { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+.meeting-bar-list { display: grid; gap: 6px; }
+.meeting-item {
+  display: flex; align-items: center; gap: 7px;
+  background: #FFFDFF; border: 1px solid #F6E7F0; border-radius: 13px; padding: 6px 8px;
+}
+.meeting-item.stopped { background: #FFFBF5; border-color: #F6E4CC; }
+.meeting-ico { flex: none; font-size: 13px; line-height: 1; }
+.meeting-body { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.meeting-body b {
+  font-size: 12px; font-weight: 800; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.meeting-body small { font-size: 10px; font-weight: 700; color: var(--muted); }
+
 /* ───────────── 주제별 기록 ───────────── */
 .topic-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 11px; }
 .topic-chip {
@@ -649,6 +694,31 @@ img.pickle-mark { object-fit: contain; object-position: center; }
 .flow-bar.wait i { animation: flowPulse 1.8s ease-in-out infinite; }
 .flow-bar-info { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700; color: var(--muted); }
 .flow-idle { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+
+/* ───────────── ⏸️ 회의 멈춤 · 💬 이어서 말하기 ───────────── */
+.flow-live-group { display: grid; gap: 4px; }
+.flow-live-group + .flow-live-group { border-top: 1px dashed #F6E2EC; padding-top: 7px; }
+.flow-live-group.stopped .flow-title { color: #9A8FB2; }
+.flow-badge.paused { background: #FFF3E2; border-color: #F7DDBF; color: #C4762A; font-size: 10px; }
+.stop-btn, .resume-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 3px;
+  border-radius: 999px; padding: 3px 8px; font-family: inherit;
+  font-size: 10.5px; font-weight: 800; line-height: 1.35; white-space: nowrap;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.stop-btn {
+  border: 1.5px solid #FFD2E4; background: #FFF4F9; color: #C2457A;
+}
+.stop-btn:hover { background: #FFE9F2; border-color: #FFC0D8; }
+.stop-btn:active { transform: scale(.97); }
+.stop-btn:disabled { opacity: .5; }
+.resume-btn {
+  border: 1.5px solid #D9C8F8; background: #F6F0FF; color: var(--lav-ink);
+}
+.resume-btn:hover { background: #EFE6FF; border-color: #CDB8F6; }
+.badge-line.stopped {
+  color: #B0742E; background: #FFF8EE; border-color: #F6DFC2;
+}
 
 /* ───────────── 회의 리스크 · 합의안 하이라이트 ───────────── */
 .callouts { display: grid; gap: 5px; margin-top: 2px; }
@@ -829,6 +899,9 @@ img.pickle-mark { object-fit: contain; object-position: center; }
   .quick { padding: 3px 9px; font-size: 11px; }
   .input-row textarea { min-height: 40px; padding: 9px 11px; font-size: 13.5px; }
   .input-row .send { height: 40px; padding: 0 15px; font-size: 13.5px; }
+  .stop-btn, .resume-btn { font-size: 10px; padding: 3px 7px; }
+  .meeting-bar { padding: 8px 9px 9px; }
+  .meeting-body b { font-size: 11.5px; }
   /* 좁은 화면에서는 16:9 원본의 좌우 여백을 잘라 사옥을 더 크게 보여 줍니다 */
   .scene,
   .preview-scene { aspect-ratio: 4 / 3; }
