@@ -233,6 +233,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .preview-scene .scene-img { display: block; width: 100%; height: auto; }
 .preview-scene .actor-layer { filter: saturate(.75) opacity(.9); }
+.preview-scene .actor { cursor: default; }
+.preview-scene .actor .face { animation: none; }
 .preview-note {
   position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
   padding: 5px 12px; border-radius: 999px; white-space: nowrap;
