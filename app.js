@@ -1,4 +1,4 @@
-/* 🌸 연희 AI 사옥 — 실시간 사옥 · 사내 단톡방 · 주제별 기록 · 작업 로그
+/* 🎡 야니놀이터 — 실시간 사옥 · 사내 단톡방 · 주제별 기록 · 작업 로그
  * 세션 토큰은 sessionStorage 에만 둡니다. 비밀값은 이 파일에 없습니다.
  * 기존 릴레이 API 규격(/api/auth/google, /api/muse-chat/*, /api/agent-chat/feed,
  * /api/state/health)과 config.js 는 그대로 씁니다.
